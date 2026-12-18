@@ -4,11 +4,12 @@ Ylenia CTF ToolsBox · 工具目录
 本目录随包附带了一部分外部工具，解压后即可使用：
 - 7-Zip、UPX、bkcrack、binwalk、Volatility 3、qemu-img、sqlite3
 - FFmpeg / FFprobe、ExifTool、GNU strings / readelf / objdump、pdftotext
+- Git 的 OpenSSL / GPG / file / unzip / xxd、John / zip2john、hashcat
 - TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、RX-SSTV
 - JRE 21（供 jar 类工具使用）
 - Lovely 全家桶（公开构建默认不包含）
 
-没有随包的工具（Wireshark、hashcat、John、IDA、Ghidra、x64dbg、
+没有随包的工具（Wireshark、IDA、Ghidra、x64dbg、
 010 Editor、ARCHPR 等）在左侧会显示「缺失」，这是正常的。
 
 两种导入方式：

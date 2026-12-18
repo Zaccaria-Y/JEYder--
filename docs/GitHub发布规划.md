@@ -135,6 +135,6 @@ tag v* ->
 ## 安装后的状态
 
 - 公开包不含 Lovely，所以不会有 Lovely 缺失项
-- 仍然缺失 38 个外部工具（Wireshark、hashcat、John、IDA、Ghidra、x64dbg、010 Editor、ARCHPR、jadx、apktool 等）
+- 仍然缺失 27 个外部工具（Wireshark、hashcat、John、IDA、Ghidra、x64dbg、010 Editor、ARCHPR、jadx、apktool 等）
 - 这些工具在左侧显示“缺失”，通过「文件 → 导入工具…」补全
 - 没有安装器的绿色包，用户解压后双击 YleniaCTFBox.exe 即可

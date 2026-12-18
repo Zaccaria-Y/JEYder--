@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import sys
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 # 可选依赖（pyzbar / qrcode / zxing-cpp）放在项目内的 vendor 目录
 _VENDOR_CANDIDATES = [

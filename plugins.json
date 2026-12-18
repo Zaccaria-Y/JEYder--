@@ -452,7 +452,7 @@
       "name": "file 类型识别",
       "type": "cmd",
       "category": "文件与二进制",
-      "command": "file -bk \"{file}\"",
+      "command": "file -m \"{project}/tools/git-usr/share/misc/magic.mgc\" -bk \"{file}\"",
       "desc": "Kali/Linux 的 file 命令；Windows 用内置「文件识别与指纹」。",
       "provider": "file"
     },
@@ -2081,6 +2081,9 @@
     },
     "file": {
       "exe": "file",
+      "candidates": [
+        "{project}/tools/git-usr/bin/file.exe"
+      ],
       "label": "file"
     },
     "foremost": {
@@ -2092,10 +2095,16 @@
     },
     "gpg": {
       "exe": "gpg",
+      "candidates": [
+        "{project}/tools/git-usr/bin/gpg.exe"
+      ],
       "label": "gpg"
     },
     "hashcat": {
       "exe": "hashcat",
+      "candidates": [
+        "{project}/tools/hashcat/hashcat.exe"
+      ],
       "label": "hashcat"
     },
     "ida64": {
@@ -2120,6 +2129,9 @@
     },
     "john": {
       "exe": "john",
+      "candidates": [
+        "{project}/tools/john/john.exe"
+      ],
       "label": "john"
     },
     "objdump": {
@@ -2131,6 +2143,9 @@
     },
     "openssl": {
       "exe": "openssl",
+      "candidates": [
+        "{project}/tools/git-usr/bin/openssl.exe"
+      ],
       "label": "openssl"
     },
     "outguess": {
@@ -2213,6 +2228,9 @@
     },
     "unzip": {
       "exe": "unzip",
+      "candidates": [
+        "{project}/tools/git-usr/bin/unzip.exe"
+      ],
       "label": "unzip"
     },
     "upx": {
@@ -2253,10 +2271,16 @@
     },
     "xxd": {
       "exe": "xxd",
+      "candidates": [
+        "{project}/tools/git-usr/bin/xxd.exe"
+      ],
       "label": "xxd"
     },
     "zip2john": {
       "exe": "zip2john",
+      "candidates": [
+        "{project}/tools/john/zip2john.exe"
+      ],
       "label": "zip2john"
     },
     "zsteg": {

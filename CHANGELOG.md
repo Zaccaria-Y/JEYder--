@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1
+
+- 增补 John/zip2john、hashcat、OpenSSL、GPG、file、unzip、xxd
+- 随包外部工具从 26 个增加到 37 个
+- 剩余外部工具从 38 个减少到 27 个
+
 ## v0.2.0
 
 - 项目更名为 Ylenia CTF ToolsBox

@@ -16,12 +16,15 @@
 | `binutils/` | GNU strings / readelf / objdump |
 | `pdftotext/` | pdftotext |
 | `sqlite3/` | SQLite 3 |
+| `git-usr/` | Git 的 OpenSSL / GPG / file / unzip / xxd |
+| `john/` | John the Ripper / zip2john |
+| `hashcat/` | hashcat |
 | `tweakpng/` | TweakPNG |
 | `qr_research/` | QR Research |
 | `RX-SSTV/` | RX-SSTV |
 | `gui/` | StegSolve、BerylEnigma、JD-GUI、DecryptTools、BlueTeamTools |
 | `lovely/` | Lovely 全家桶（仅个人源码；公开构建会移除） |
 
-未随包的较大或商业工具：Wireshark/tshark、hashcat、John、x64dbg、Ghidra、IDA、010 Editor、ARCHPR。
+未随包的较大或商业工具：Wireshark/tshark、x64dbg、Ghidra、IDA、010 Editor、ARCHPR。
 
 公开分发前请确认每个目录中的 LICENSE；本清单不改变各工具原有许可。
