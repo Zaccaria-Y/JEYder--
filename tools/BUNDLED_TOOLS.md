@@ -23,7 +23,6 @@
 | `qr_research/` | QR Research |
 | `RX-SSTV/` | RX-SSTV |
 | `gui/` | StegSolve、BerylEnigma、JD-GUI、DecryptTools、BlueTeamTools |
-| `lovely/` | Lovely 全家桶（仅个人源码；公开构建会移除） |
 
 未随包的较大或商业工具：Wireshark/tshark、x64dbg、Ghidra、IDA、010 Editor、ARCHPR。
 

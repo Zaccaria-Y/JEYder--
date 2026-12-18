@@ -7,7 +7,6 @@ Ylenia CTF ToolsBox · 工具目录
 - Git 的 OpenSSL / GPG / file / unzip / xxd、John / zip2john、hashcat
 - TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、RX-SSTV
 - JRE 21（供 jar 类工具使用）
-- Lovely 全家桶（公开构建默认不包含）
 
 没有随包的工具（Wireshark、IDA、Ghidra、x64dbg、
 010 Editor、ARCHPR 等）在左侧会显示「缺失」，这是正常的。

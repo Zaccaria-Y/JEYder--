@@ -599,12 +599,12 @@ def main() -> int:
     ids = [p.id for p in ps.plugins]
     check("id 无重复", len(ids) == len(set(ids)))
     check("内置 op 全部存在", all(p.op in OPS for p in ps.plugins if p.type == "internal"))
-    provider_plugin = ps.by_id("ext_lovelypic_scan")
+    provider_plugin = ps.by_id("ext_7zlist")
     check(
         "provider 继承",
         bool(ps.providers)
         and provider_plugin is not None
-        and provider_plugin.provider == "lovelypic-cli"
+        and provider_plugin.provider == "7z"
         and bool(provider_plugin.candidates),
     )
     for warning in ps.warnings:

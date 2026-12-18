@@ -14,11 +14,11 @@ YleniaCTFBox-Setup-v0.2.0.exe
 YleniaCTFBox-v0.2.0-win64.zip
 ~~~
 
-不再拆成 core / gui / java / lovely 多个包，也不在公开包里放 Lovely。
+不再拆成多个包。
 
 ## 公开包内容
 
-公开构建会自动移除 Lovely 全家桶（22 个插件和 tools/lovely）：
+公开构建包含：
 
 - 内置工具：65
 - 网页工具：15
@@ -29,7 +29,6 @@ YleniaCTFBox-v0.2.0-win64.zip
 
 已随包的 26 个外部插件包括 7-Zip、binwalk、Volatility、FFmpeg、ExifTool、binutils、pdftotext、sqlite3、TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、DecryptTools、BlueTeamTools、RX-SSTV 等。
 
-公开包不包含 LovelyLauncher、LovelyHawk、LovelyPic、Lovelymem 等。
 
 ## 发布资产
 
@@ -77,7 +76,6 @@ YleniaCTFBox/
 
 一键包不等于“所有工具都能随便分发”，发到 GitHub 前至少处理：
 
-- 不要放 Lovely 套件
 - 不要放 IDA、010 Editor、ARCHPR 等商业工具
 - JRE：公开版建议换成 Eclipse Temurin 并保留许可；或让用户自行安装 Java
 - FFmpeg、UPX、qemu、Volatility 等 GPL/LGPL 工具：保留 LICENSE 和源码链接/提供义务
@@ -125,7 +123,7 @@ plugins.local.json
 tag v* ->
   run tests ->
   build YleniaCTFBox ->
-  copy tools (排除 lovely) ->
+  copy tools ->
   build Setup.exe ->
   generate SHA256SUMS ->
   create GitHub Release ->
@@ -134,7 +132,6 @@ tag v* ->
 
 ## 安装后的状态
 
-- 公开包不含 Lovely，所以不会有 Lovely 缺失项
 - 仍然缺失 27 个外部工具（Wireshark、hashcat、John、IDA、Ghidra、x64dbg、010 Editor、ARCHPR、jadx、apktool 等）
 - 这些工具在左侧显示“缺失”，通过「文件 → 导入工具…」补全
 - 没有安装器的绿色包，用户解压后双击 YleniaCTFBox.exe 即可
