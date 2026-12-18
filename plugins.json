@@ -1,0 +1,2270 @@
+{
+  "schema": 1,
+  "_readme": "Ylenia CTF ToolsBox插件配置。新增工具：在 plugins 末尾追加一条，type 选 cmd/cmd_input/gui/internal；占位符 {file} {outdir} {stem} {filename} {ext} {filedir} {project} 以及 inputs 里的任意 key。candidates 可写多个候选绝对路径（支持 * 通配），tool_paths 可强制指定程序路径。 外部工具统一用 providers 定义可执行文件，插件用 provider 引用；tool_paths 可按 provider 一次指定全部子命令。",
+  "settings": {
+    "output_dir": "output",
+    "report_file": "report.txt",
+    "default_cwd": "output",
+    "max_report_bytes": 262144,
+    "max_output_bytes": 8388608,
+    "timeout": 0,
+    "extra_paths": [],
+    "ask_inputs": false,
+    "max_parallel": 4,
+    "splash": true,
+    "output_mode": "input"
+  },
+  "tool_paths": {},
+  "plugins": [
+    {
+      "id": "web_hiencode",
+      "name": "HiEncode 编码解码",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "http://www.hiencode.com/",
+      "desc": "中文在线编码/解码/加密工具，含 Base、URL、Unicode 等。"
+    },
+    {
+      "id": "web_cmd5",
+      "name": "CMD5 哈希查询",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.cmd5.com/",
+      "desc": "MD5/在线哈希反查"
+    },
+    {
+      "id": "web_somd5",
+      "name": "Somd5 哈希查询",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.somd5.com/",
+      "desc": "国内 MD5 反查备用"
+    },
+    {
+      "id": "web_crackstation",
+      "name": "CrackStation",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://crackstation.net/",
+      "desc": "常见哈希字典反查"
+    },
+    {
+      "id": "web_aperisolve",
+      "name": "Aperisolve 图片隐写",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://aperisolve.fr/",
+      "desc": "上传图片自动跑 zsteg/steghide/binwalk 等"
+    },
+    {
+      "id": "web_quipqiup",
+      "name": "Quipqiup 替换密码",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.quipqiup.com/",
+      "desc": "自动破解单表替换/凯撒"
+    },
+    {
+      "id": "web_dcode",
+      "name": "dCode 密码工具",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.dcode.fr/",
+      "desc": "几乎涵盖所有古典密码/编码"
+    },
+    {
+      "id": "web_cyberchef",
+      "name": "CyberChef 在线版",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://gchq.github.io/CyberChef/",
+      "desc": "编码/解码/取证配方（本地也有一份）"
+    },
+    {
+      "id": "web_fotoforensics",
+      "name": "FotoForensics",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://fotoforensics.com/",
+      "desc": "ELA 图片取证"
+    },
+    {
+      "id": "web_29a",
+      "name": "29a Photo Forensics",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://29a.ch/photo-forensics/",
+      "desc": "ELA/噪声/元数据"
+    },
+    {
+      "id": "web_metadata2go",
+      "name": "Metadata2Go",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.metadata2go.com/",
+      "desc": "在线查看图片/文档元数据"
+    },
+    {
+      "id": "web_virustotal",
+      "name": "VirusTotal",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.virustotal.com/",
+      "desc": "样本/文件在线分析"
+    },
+    {
+      "id": "web_bugku",
+      "name": "Bugku CTF 工具",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://ctf.bugku.com/tools",
+      "desc": "CTF 在线工具合集"
+    },
+    {
+      "id": "web_toollu",
+      "name": "Tool.lu",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://tool.lu/",
+      "desc": "中文在线工具合集"
+    },
+    {
+      "id": "web_base64",
+      "name": "Base64 Decode",
+      "type": "web",
+      "category": "网页工具箱",
+      "url": "https://www.base64decode.org/",
+      "desc": "在线 Base64 编解码"
+    },
+    {
+      "id": "in_filetype",
+      "name": "文件识别与指纹",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "filetype",
+      "desc": "类型识别、尺寸、MD5/SHA、熵、ZIP/PNG 容器概览。替代 file 命令。"
+    },
+    {
+      "id": "in_strings",
+      "name": "可打印字符串",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "strings",
+      "params": {
+        "min_len": 4,
+        "max_count": 3000
+      },
+      "desc": "内置 ASCII/UTF-16 字符串提取，不依赖 strings 命令。"
+    },
+    {
+      "id": "in_magic",
+      "name": "特征扫描（内嵌 / 尾部）",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "magic",
+      "desc": "binwalk-lite：扫描内嵌文件头，检查 PNG/JPEG/ZIP/PDF 结束标记后的附加数据。"
+    },
+    {
+      "id": "in_flagscan",
+      "name": "Flag / 线索扫描",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "flagscan",
+      "desc": "扫描 flag{...}、关键字赋值、Base64、长十六进制片段。"
+    },
+    {
+      "id": "in_entropy",
+      "name": "熵值分布",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "entropy",
+      "params": {
+        "block": 4096
+      },
+      "desc": "逐块计算熵，定位压缩/加密区与拼接的附加数据。"
+    },
+    {
+      "id": "in_hexdump",
+      "name": "十六进制预览",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "hexdump",
+      "params": {
+        "offset": 0,
+        "length": 256
+      },
+      "desc": "查看文件头/尾/指定偏移的字节。"
+    },
+    {
+      "id": "in_hash",
+      "name": "哈希摘要",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "hash",
+      "desc": "MD5 / SHA1 / SHA256 / SHA512 / CRC32。 支持直接粘贴文本，无需文件。",
+      "source": "either"
+    },
+    {
+      "id": "in_pngcheck",
+      "name": "PNG 结构审计",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "png_check",
+      "desc": "数据块列表、CRC 校验、tEXt/zTXt 文本、IEND 后附加数据。"
+    },
+    {
+      "id": "in_imgconvert",
+      "name": "图片格式转换",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "image_convert",
+      "source": "file",
+      "needs_file": true,
+      "inputs": [
+        {
+          "key": "format",
+          "label": "目标格式",
+          "default": "png",
+          "hint": "png / jpg / bmp / gif / tiff / webp / ico"
+        },
+        {
+          "key": "quality",
+          "label": "质量",
+          "default": "95",
+          "hint": "1-100，JPEG/WebP 有效"
+        },
+        {
+          "key": "frame",
+          "label": "帧号",
+          "default": "0",
+          "hint": "GIF/动图用，第一帧是 0"
+        }
+      ],
+      "desc": "PNG/JPEG/BMP/GIF/TIFF/WebP/ICO 互转；JPEG 透明背景自动铺白。"
+    },
+    {
+      "id": "in_pnglsb",
+      "name": "PNG LSB 提取",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "png_lsb",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "auto",
+          "hint": "auto=自动扫描 0-7 位平面；manual=按下面参数提取"
+        },
+        {
+          "key": "plane",
+          "label": "位平面",
+          "default": "0",
+          "hint": "0=最低位（LSB），7=最高位"
+        },
+        {
+          "key": "channel",
+          "label": "通道",
+          "default": "RGB",
+          "hint": "可选 RGB / R / G / B / A"
+        },
+        {
+          "key": "max_bytes",
+          "label": "最大字节",
+          "default": "4096"
+        }
+      ],
+      "desc": "扫描 0-7 位平面 × RGB(A) 通道，输出可读文本与原始比特流。"
+    },
+    {
+      "id": "in_zipcheck",
+      "name": "ZIP 结构与伪加密检测",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "zip_check",
+      "desc": "解析中央目录，区分正常 / 伪加密 / 真加密 / AES，检查标志位不一致。"
+    },
+    {
+      "id": "in_zipfix",
+      "name": "ZIP 伪加密修复",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "zip_fix",
+      "desc": "清除伪加密标志位，输出可直接解压的副本并验证 CRC。"
+    },
+    {
+      "id": "in_xorsingle",
+      "name": "单字节 XOR 爆破",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "xor_single",
+      "desc": "暴力 0x00-0xFF，按可读性排序输出 Top 8 候选。 支持直接粘贴文本，无需文件。",
+      "source": "either"
+    },
+    {
+      "id": "in_xorrepeat",
+      "name": "重复密钥 XOR",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "xor_repeat",
+      "inputs": [
+        {
+          "key": "key",
+          "label": "密钥",
+          "default": "",
+          "hint": "留空=自动推断；支持 0x 开头的十六进制或普通文本"
+        },
+        {
+          "key": "max_key_len",
+          "label": "最大密钥长度",
+          "default": "32"
+        }
+      ],
+      "desc": "已知密钥直接解码；未知时按汉明距离推断密钥长度并逐列求解。 支持直接粘贴文本，无需文件。",
+      "source": "either"
+    },
+    {
+      "id": "in_base",
+      "name": "Base / 编码转换",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "base_codec",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        },
+        {
+          "key": "chain",
+          "label": "编码链",
+          "default": "auto",
+          "hint": "auto，或形如 base64,rot13 / hex / url / base32 / base85"
+        }
+      ],
+      "desc": "base64 / base32 / hex / base85 / url / rot13，支持自动链式解码。 支持直接粘贴文本，无需文件。",
+      "source": "either"
+    },
+    {
+      "id": "in_caesar",
+      "name": "凯撒 / ROT13 / Atbash",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "caesar",
+      "desc": "26 个移位全部评分，附 ROT13 与 Atbash 结果。 支持直接粘贴文本，无需文件。",
+      "source": "either"
+    },
+    {
+      "id": "ext_exiftool",
+      "name": "ExifTool 元数据",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "exiftool -a -u -g1 \"{file}\"",
+      "desc": "读取 EXIF、注释、GPS、软件版本等全部元数据。",
+      "provider": "exiftool"
+    },
+    {
+      "id": "ext_zsteg",
+      "name": "zsteg（PNG/BMP LSB）",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "zsteg -a \"{file}\"",
+      "desc": "Kali 自带；穷举 LSB/MSB 组合。Windows 需 Ruby + gem install zsteg。",
+      "provider": "zsteg"
+    },
+    {
+      "id": "ext_steghide",
+      "name": "steghide 提取",
+      "type": "cmd_input",
+      "category": "隐写与图片",
+      "command": "steghide extract -sf \"{file}\" -p \"{passwd}\" -xf \"{outdir}/steghide_out.bin\" -f",
+      "inputs": [
+        {
+          "key": "passwd",
+          "label": "密码",
+          "default": "",
+          "secret": true,
+          "hint": "留空表示无密码"
+        }
+      ],
+      "desc": "JPEG/BMP/WAV 隐写提取；密码写入插件输入，不进入命令行历史。",
+      "provider": "steghide"
+    },
+    {
+      "id": "ext_outguess",
+      "name": "outguess 提取",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "outguess -r \"{file}\" \"{outdir}/outguess_out.bin\"",
+      "desc": "经典 JPEG 隐写工具。",
+      "provider": "outguess"
+    },
+    {
+      "id": "ext_stegdetect",
+      "name": "stegdetect 检测",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "stegdetect \"{file}\"",
+      "desc": "检测 JPEG 中是否使用了 jsteg / outguess / f5 等算法。",
+      "provider": "stegdetect"
+    },
+    {
+      "id": "ext_pngcheck",
+      "name": "pngcheck 结构校验",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "pngcheck -v \"{file}\"",
+      "desc": "逐个数据块检查 PNG 结构；与内置 PNG 审计互为补充。",
+      "provider": "pngcheck"
+    },
+    {
+      "id": "ext_tweakpng",
+      "name": "TweakPNG（GUI）",
+      "type": "gui",
+      "category": "隐写与图片",
+      "command": "tweakpng \"{file}\"",
+      "cwd": "project",
+      "desc": "图形化查看/编辑 PNG 数据块，排查异常块与 CRC。",
+      "provider": "tweakpng"
+    },
+    {
+      "id": "ext_010editor",
+      "name": "010 Editor（GUI）",
+      "type": "gui",
+      "category": "隐写与图片",
+      "command": "010Editor.exe \"{file}\"",
+      "cwd": "project",
+      "desc": "十六进制编辑器 + 模板，适合手工确认文件结构。",
+      "provider": "010editor"
+    },
+    {
+      "id": "ext_qr",
+      "name": "QR Research（GUI）",
+      "type": "gui",
+      "category": "隐写与图片",
+      "command": "CQR.exe \"{file}\"",
+      "cwd": "project",
+      "desc": "二维码识别，支持模糊/反色/残缺码。",
+      "provider": "cqr"
+    },
+    {
+      "id": "ext_file",
+      "name": "file 类型识别",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "file -bk \"{file}\"",
+      "desc": "Kali/Linux 的 file 命令；Windows 用内置「文件识别与指纹」。",
+      "provider": "file"
+    },
+    {
+      "id": "ext_binwalk_scan",
+      "name": "binwalk 扫描",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "binwalk \"{file}\"",
+      "desc": "特征扫描；未安装时用内置「特征扫描（内嵌 / 尾部）」。",
+      "provider": "binwalk"
+    },
+    {
+      "id": "ext_binwalk_extract",
+      "name": "binwalk -Me 自动分离",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "binwalk -Me \"{file}\"",
+      "timeout": 300,
+      "desc": "递归提取内嵌文件，产物落在输入文件同级 extractions/（耗时较长）。",
+      "provider": "binwalk"
+    },
+    {
+      "id": "ext_foremost",
+      "name": "foremost 文件雕刻",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "foremost -T -i \"{file}\" -o \"{outdir}/foremost\"",
+      "desc": "按文件头尾特征雕刻文件，适合磁盘镜像 / 拼接文件。",
+      "provider": "foremost"
+    },
+    {
+      "id": "ext_strings",
+      "name": "strings（外部）",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "strings -a -n 6 \"{file}\"",
+      "desc": "GNU strings；内置版本已够用，外部版支持更多编码参数。",
+      "provider": "strings"
+    },
+    {
+      "id": "ext_readelf",
+      "name": "readelf 全量信息",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "readelf -a \"{file}\"",
+      "desc": "ELF 头、节表、符号表、重定位。",
+      "provider": "readelf"
+    },
+    {
+      "id": "ext_objdump",
+      "name": "objdump 反汇编",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "objdump -x -d \"{file}\"",
+      "timeout": 180,
+      "desc": "PE/ELF 头信息与反汇编，输出可能很长。",
+      "provider": "objdump"
+    },
+    {
+      "id": "ext_7zlist",
+      "name": "7-Zip 列表（-slt）",
+      "type": "cmd",
+      "category": "压缩包",
+      "command": "7z l -slt \"{file}\"",
+      "desc": "查看压缩包条目、方法、CRC、加密标志。",
+      "provider": "7z"
+    },
+    {
+      "id": "ext_7zextract",
+      "name": "7-Zip 解压到 output",
+      "type": "cmd",
+      "category": "压缩包",
+      "command": "7z x \"{file}\" \"-o{outdir}/extract\" -y",
+      "desc": "自动识别 zip/7z/rar，解压到 output/extract。",
+      "provider": "7z"
+    },
+    {
+      "id": "ext_bkcrack",
+      "name": "bkcrack 已知明文攻击",
+      "type": "cmd",
+      "category": "压缩包",
+      "command": "bkcrack -L \"{file}\"",
+      "desc": "ZIP 传统加密的已知明文攻击（先列出可攻击条目）。",
+      "provider": "bkcrack"
+    },
+    {
+      "id": "ext_jadx",
+      "name": "jadx 反编译",
+      "type": "cmd",
+      "category": "逆向与安卓",
+      "command": "jadx -d \"{outdir}/jadx_{stem}\" \"{file}\"",
+      "timeout": 600,
+      "desc": "APK/DEX 反编译为 Java 源码，输出到 output/jadx_<文件名>。",
+      "provider": "jadx"
+    },
+    {
+      "id": "ext_apktool",
+      "name": "apktool 解包/回编译",
+      "type": "cmd",
+      "category": "逆向与安卓",
+      "command": "apktool d -f -o \"{outdir}/apktool_{stem}\" \"{file}\"",
+      "timeout": 600,
+      "desc": "解码 AndroidManifest、资源与 smali。",
+      "provider": "apktool"
+    },
+    {
+      "id": "ext_tshark_phs",
+      "name": "tshark 协议层级",
+      "type": "cmd",
+      "category": "流量分析",
+      "command": "tshark -r \"{file}\" -q -z io,phs",
+      "timeout": 300,
+      "desc": "统计流量中的协议树，快速判断题目类型。",
+      "provider": "tshark"
+    },
+    {
+      "id": "ext_tshark_http",
+      "name": "tshark HTTP 请求",
+      "type": "cmd",
+      "category": "流量分析",
+      "command": "tshark -r \"{file}\" -Y \"http.request\" -T fields -e frame.number -e http.host -e http.request.uri",
+      "timeout": 300,
+      "desc": "列出所有 HTTP 请求的 Host 与 URI，定位上传/下载。",
+      "provider": "tshark"
+    },
+    {
+      "id": "ext_tshark_export",
+      "name": "tshark 导出 HTTP 对象",
+      "type": "cmd",
+      "category": "流量分析",
+      "command": "tshark -r \"{file}\" --export-objects \"http,{outdir}/http_objects\" -q",
+      "timeout": 300,
+      "desc": "把 HTTP 传输的文件导出到 output/http_objects。",
+      "provider": "tshark"
+    },
+    {
+      "id": "ext_capinfos",
+      "name": "capinfos 流量概览",
+      "type": "cmd",
+      "category": "流量分析",
+      "command": "capinfos \"{file}\"",
+      "timeout": 120,
+      "desc": "抓包时长、包数、平均速率、捕获接口。",
+      "provider": "capinfos"
+    },
+    {
+      "id": "ext_xortool",
+      "name": "xortool 密钥推断",
+      "type": "cmd",
+      "category": "密码与爆破",
+      "command": "xortool \"{file}\"",
+      "desc": "按字符频率推断 XOR 密钥长度与内容；内置版已覆盖常见场景。",
+      "provider": "xortool"
+    },
+    {
+      "id": "ext_hashcat",
+      "name": "hashcat 识别 / 爆破",
+      "type": "cmd_input",
+      "category": "密码与爆破",
+      "command": "hashcat -m \"{mode}\" \"{file}\" \"{outdir}/wordlist.txt\" --force",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "哈希类型",
+          "default": "0",
+          "hint": "0=MD5, 100=SHA1, 1400=SHA256, 1700=SHA512"
+        }
+      ],
+      "desc": "需要自备 output/wordlist.txt 字典；模式编号见 hashcat --help。",
+      "provider": "hashcat"
+    },
+    {
+      "id": "ext_xxd",
+      "name": "xxd 十六进制转储",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "xxd -l 512 \"{file}\"",
+      "desc": "Git 自带 xxd；查看前 512 字节，和内置十六进制预览互补。",
+      "provider": "xxd"
+    },
+    {
+      "id": "ext_unzip_list",
+      "name": "unzip 列表",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "unzip -l \"{file}\"",
+      "desc": "Info-ZIP 的 unzip，列出条目、大小与日期。",
+      "provider": "unzip"
+    },
+    {
+      "id": "ext_unzip_extract",
+      "name": "unzip 解压到 output",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "unzip -o \"{file}\" -d \"{outdir}/unzip\"",
+      "desc": "解压到 output/unzip；遇到伪加密可先用内置修复。",
+      "provider": "unzip"
+    },
+    {
+      "id": "ext_pdftotext",
+      "name": "pdftotext 提取文字",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "pdftotext -layout \"{file}\" -",
+      "desc": "Xpdf 版 pdftotext，输出到结果面板。",
+      "provider": "pdftotext"
+    },
+    {
+      "id": "ext_vol3",
+      "name": "Volatility 3 内存镜像",
+      "type": "cmd",
+      "category": "内存与磁盘",
+      "command": "vol.exe -f \"{file}\" windows.info",
+      "timeout": 600,
+      "desc": "内存镜像基础信息；其他插件可复制本行改 -f 后的 windows.pslist 等。",
+      "provider": "vol"
+    },
+    {
+      "id": "ext_qemuimg",
+      "name": "qemu-img 磁盘镜像信息",
+      "type": "cmd",
+      "category": "内存与磁盘",
+      "command": "qemu-img info \"{file}\"",
+      "desc": "识别 qcow2/vmdk/raw 等磁盘格式与虚拟大小。",
+      "provider": "qemu-img"
+    },
+    {
+      "id": "ext_upx_list",
+      "name": "UPX 壳信息",
+      "type": "cmd",
+      "category": "逆向与安卓",
+      "command": "upx -l \"{file}\"",
+      "desc": "判断可执行文件是否被 UPX 加壳及压缩率。",
+      "provider": "upx"
+    },
+    {
+      "id": "ext_upx_unpack",
+      "name": "UPX 脱壳",
+      "type": "cmd",
+      "category": "逆向与安卓",
+      "command": "upx -d \"{file}\" -o \"{outdir}/{stem}_unpacked\"",
+      "timeout": 120,
+      "desc": "输出到 output/<文件名>_unpacked；失败说明不是标准 UPX 壳。",
+      "provider": "upx"
+    },
+    {
+      "id": "ext_ffprobe",
+      "name": "ffprobe 音视频信息",
+      "type": "cmd",
+      "category": "其他工具",
+      "command": "ffprobe -hide_banner \"{file}\"",
+      "desc": "查看容器、编码、时长、码率；音频隐写题常用。",
+      "provider": "ffprobe"
+    },
+    {
+      "id": "ext_sqlite",
+      "name": "sqlite3 表结构",
+      "type": "cmd",
+      "category": "其他工具",
+      "command": "sqlite3 \"{file}\" \".tables\"",
+      "desc": "列出数据库表；可复制命令改成 .schema 或 SELECT。",
+      "provider": "sqlite3"
+    },
+    {
+      "id": "ext_stegsolve",
+      "name": "StegSolve（GUI）",
+      "type": "gui",
+      "category": "隐写与图片",
+      "command": "javaw -jar \"{project}/tools/gui/StegSolve/StegSolve.jar\" \"{file}\"",
+      "cwd": "project",
+      "desc": "图片位平面/通道浏览、帧分析；D:\\CTF\\tools 里的 StegSolve.jar。",
+      "requires": [
+        "{project}/tools/gui/StegSolve/StegSolve.jar"
+      ],
+      "provider": "javaw"
+    },
+    {
+      "id": "ext_zip2john",
+      "name": "zip2john 生成哈希",
+      "type": "cmd",
+      "category": "密码与爆破",
+      "command": "zip2john \"{file}\"",
+      "desc": "把 ZIP 条目转成 John/Hashcat 可用的哈希行。",
+      "provider": "zip2john"
+    },
+    {
+      "id": "ext_john",
+      "name": "John 爆破",
+      "type": "cmd",
+      "category": "密码与爆破",
+      "command": "john --wordlist=\"{outdir}/wordlist.txt\" \"{file}\"",
+      "timeout": 900,
+      "desc": "需要自备 output/wordlist.txt；输入是 zip2john 等生成的哈希文件。",
+      "provider": "john"
+    },
+    {
+      "id": "ext_berylenigma",
+      "name": "BerylEnigma 编解码（GUI）",
+      "type": "gui",
+      "category": "密码与爆破",
+      "command": "\"{project}/tools/gui/BerylEnigma/BE-BerylEnigma.exe\"",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "天狐里的 CTF 编解码/密码学工具箱：Base、进制、RSA、古典密码等，启动后手动粘贴内容。",
+      "provider": "be-berylenigma",
+      "requires": [
+        "{project}/tools/gui/BerylEnigma/BE-BerylEnigma.exe"
+      ]
+    },
+    {
+      "id": "ext_decrypttools",
+      "name": "DecryptTools 解密（GUI）",
+      "type": "gui",
+      "category": "密码与爆破",
+      "command": "javaw -jar \"{project}/tools/gui/DecryptTools/DecryptToolsV3.0.jar\"",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "天狐里的 Java 解密面板（Shiro/JWT/常见 Web 加密），需要 JRE 8+。",
+      "requires": [
+        "{project}/tools/gui/DecryptTools/DecryptToolsV3.0.jar"
+      ],
+      "provider": "javaw"
+    },
+    {
+      "id": "ext_blueteamtools",
+      "name": "BlueTeamTools（GUI）",
+      "type": "gui",
+      "category": "密码与爆破",
+      "command": "javaw -jar \"{project}/tools/gui/BlueTeamTools/BlueTeamTools.jar\"",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "蓝队工具箱：编码/解码、JWT、反序列化、WebShell 解密等，偏 Web 方向。",
+      "requires": [
+        "{project}/tools/gui/BlueTeamTools/BlueTeamTools.jar"
+      ],
+      "provider": "javaw"
+    },
+    {
+      "id": "ext_jdgui",
+      "name": "JD-GUI 反编译（GUI）",
+      "type": "gui",
+      "category": "逆向与安卓",
+      "command": "javaw -jar \"{project}/tools/gui/JDGUI/jd-gui-1.6.6.jar\"",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "天狐里的 JD-GUI：打开 jar/class 看 Java 源码，逆向题常用。",
+      "requires": [
+        "{project}/tools/gui/JDGUI/jd-gui-1.6.6.jar"
+      ],
+      "provider": "javaw"
+    },
+    {
+      "id": "ext_archpr",
+      "name": "ARCHPR 压缩包密码（GUI）",
+      "type": "gui",
+      "category": "压缩包",
+      "command": "\"C:/Program Files (x86)/Elcomsoft Password Recovery/Advanced Archive Password Recovery/ARCHPR.exe\"",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "Elcomsoft 的 ZIP/RAR 密码恢复工具；启动后在界面里选择压缩包，支持字典/暴力/明文攻击。",
+      "provider": "archpr"
+    },
+    {
+      "id": "ext_cyberchef",
+      "name": "CyberChef（应用窗口）",
+      "type": "internal",
+      "category": "密码与爆破",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "离线 CyberChef（自动找 tools/CyberChef.html 或本机文件），默认用 Edge 应用窗口打开，像内嵌一样。",
+      "op": "open_cyberchef",
+      "source": "file",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "打开方式",
+          "default": "app",
+          "hint": "app=无地址栏窗口；browser=默认浏览器"
+        }
+      ]
+    },
+    {
+      "id": "ext_rxsstv",
+      "name": "RX-SSTV 音频解码（GUI）",
+      "type": "gui",
+      "category": "隐写与图片",
+      "command": "\"{project}/tools/RX-SSTV/RXSSTV.exe\"",
+      "cwd": "project",
+      "needs_file": false,
+      "desc": "慢扫描电视（SSTV）解码：用播放器把题目音频送进声卡，RX-SSTV 实时还原成图片。",
+      "provider": "rxsstv",
+      "requires": [
+        "{project}/tools/RX-SSTV/RXSSTV.exe"
+      ]
+    },
+    {
+      "id": "in_text_transform",
+      "name": "文本变换（倒序/大小写）",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "text_transform",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "reverse",
+          "hint": "reverse/lines/words/swapcase/upper/lower/trim/drop_empty/sort/unique"
+        }
+      ],
+      "desc": "字符倒序、按行/词倒序、大小写互换、去空白、排序、去重。",
+      "source": "either"
+    },
+    {
+      "id": "in_rot47",
+      "name": "ROT47",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "rot47",
+      "desc": "ASCII 33-126 循环移位 47，CTF 文本题常见。",
+      "source": "either"
+    },
+    {
+      "id": "in_morse",
+      "name": "摩尔斯电码",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "morse",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        }
+      ],
+      "desc": "支持 .- 与 ·− 写法，空格分词、/ 分词间隔。",
+      "source": "either"
+    },
+    {
+      "id": "in_a1z26",
+      "name": "A1Z26 数字字母",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "a1z26",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        }
+      ],
+      "desc": "1-26 与 A-Z 互换，自动提取数字。",
+      "source": "either"
+    },
+    {
+      "id": "in_bacon",
+      "name": "培根密码",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "bacon",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        }
+      ],
+      "desc": "A/B 五位一组，经典 24 字母表（I/J、U/V 合并）。",
+      "source": "either"
+    },
+    {
+      "id": "in_railfence",
+      "name": "栅栏密码",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "railfence",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        },
+        {
+          "key": "rails",
+          "label": "栏数",
+          "default": "3"
+        }
+      ],
+      "desc": "按栏数做栅栏编码/解码。",
+      "source": "either"
+    },
+    {
+      "id": "in_vigenere",
+      "name": "维吉尼亚密码",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "vigenere",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        },
+        {
+          "key": "key",
+          "label": "密钥",
+          "default": "",
+          "hint": "只保留 A-Z"
+        }
+      ],
+      "desc": "经典多表替换，保留大小写与非字母字符。",
+      "source": "either"
+    },
+    {
+      "id": "in_escape",
+      "name": "转义解码（Unicode/HTML/URL）",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "escape_decode",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "mixed",
+          "hint": "mixed / unicode / html / url"
+        }
+      ],
+      "desc": "处理 \\uXXXX、\\xNN、HTML 实体、%XX。",
+      "source": "either"
+    },
+    {
+      "id": "in_hashid",
+      "name": "哈希类型识别",
+      "type": "internal",
+      "category": "内置 · 编码密码",
+      "op": "hash_id",
+      "desc": "按长度/前缀猜 MD5/SHA/NTLM/bcrypt/crypt，不联网。",
+      "source": "either"
+    },
+    {
+      "id": "in_imgtransform",
+      "name": "图片镜像 / 翻转 / 反色",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "image_transform",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "mirror",
+          "hint": "mirror/flip/rotate90/rotate180/rotate270/invert/gray/all"
+        }
+      ],
+      "desc": "二维码倒置、镜像、反色、旋转；输出到 output。"
+    },
+    {
+      "id": "in_imgchannel",
+      "name": "图片通道 / 位平面",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "image_channel",
+      "inputs": [
+        {
+          "key": "channel",
+          "label": "通道",
+          "default": "R",
+          "hint": "R/G/B/A/GRAY"
+        },
+        {
+          "key": "plane",
+          "label": "位平面",
+          "default": "-1",
+          "hint": "-1=完整通道，0=LSB"
+        }
+      ],
+      "desc": "把某个颜色通道或 bit plane 导出成灰度图。"
+    },
+    {
+      "id": "in_imgbitplanes",
+      "name": "位平面（全部 8 层）",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "image_bitplanes",
+      "source": "file",
+      "needs_file": true,
+      "desc": "一次生成 bit0-bit7 共 8 张位平面图，在工作区预览，点击保存到输入目录。"
+    },
+    {
+      "id": "in_bitstream",
+      "name": "位流搜索",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "bitstream_search",
+      "source": "file",
+      "needs_file": true,
+      "inputs": [
+        {
+          "key": "channels",
+          "label": "通道组合",
+          "default": "all",
+          "hint": "all 或 R,RGB,BGR…"
+        },
+        {
+          "key": "planes",
+          "label": "位平面",
+          "default": "01234567"
+        },
+        {
+          "key": "order",
+          "label": "遍历顺序",
+          "default": "both",
+          "hint": "row / col / both"
+        },
+        {
+          "key": "bitorder",
+          "label": "字节内位序",
+          "default": "both",
+          "hint": "msb / lsb / both"
+        },
+        {
+          "key": "max_hits",
+          "label": "最多命中",
+          "default": "20"
+        },
+        {
+          "key": "save",
+          "label": "保存位流",
+          "default": "1",
+          "hint": "1=保存候选 .bin"
+        }
+      ],
+      "desc": "枚举通道组合、bit0-7、行/列遍历、MSB/LSB，搜索 flag/PNG/ZIP/IHDR 等，保存候选位流。"
+    },
+    {
+      "id": "in_carve",
+      "name": "按偏移雕刻文件",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "file_carve",
+      "inputs": [
+        {
+          "key": "offset",
+          "label": "偏移",
+          "default": "0",
+          "hint": "支持 0x 前缀"
+        },
+        {
+          "key": "length",
+          "label": "长度",
+          "default": "0",
+          "hint": "0=到文件末尾"
+        }
+      ],
+      "desc": "从指定偏移截取一段保存到 output，用于提取内嵌文件。"
+    },
+    {
+      "id": "in_imgjigsaw",
+      "name": "图片拼图（自动拼接）",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "image_jigsaw",
+      "inputs": [
+        {
+          "key": "grid",
+          "label": "网格",
+          "default": "3x3",
+          "hint": "3x3 / 4x4 / 2x3 / auto"
+        },
+        {
+          "key": "crop",
+          "label": "裁边",
+          "default": "0",
+          "hint": "碎片有明显边框/间隙时填 2-5"
+        },
+        {
+          "key": "beam",
+          "label": "搜索宽度",
+          "default": "120",
+          "hint": "越大越准也越慢"
+        }
+      ],
+      "desc": "gaps 风格：把打乱的方形拼图重新排好，输出 solved 图到 output。"
+    },
+    {
+      "id": "in_pngcrc",
+      "name": "PNG CRC / 宽高修复",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "png_crc_repair",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "both",
+          "hint": "both / crc / ihdr"
+        },
+        {
+          "key": "max_dim",
+          "label": "最大尺寸",
+          "default": "2048",
+          "hint": "宽高都坏时在这个范围内搜索"
+        },
+        {
+          "key": "trim_tail",
+          "label": "截断尾部",
+          "default": "0",
+          "hint": "1=截掉 IEND 后数据，TweakPNG 不再提示"
+        },
+        {
+          "key": "embedded",
+          "label": "内嵌 PNG",
+          "default": "0",
+          "hint": "1=在文件中查找 \\x89PNG 并从那里修复"
+        }
+      ],
+      "desc": "重算损坏的 CRC；IHDR 宽高被改坏时按 CRC 与 IDAT 长度反推；可勾选 embedded=1 修复前缀里的内嵌 PNG。"
+    },
+    {
+      "id": "in_rsa",
+      "name": "RSA 工具（分解/解密）",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "rsa_tool",
+      "source": "either",
+      "desc": "粘贴 n/e/c/p/q/d；自动尝试小因子、Fermat、小指数开方并解出明文。"
+    },
+    {
+      "id": "in_affine",
+      "name": "仿射密码",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "affine",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode / brute"
+        },
+        {
+          "key": "a",
+          "label": "a",
+          "default": "5"
+        },
+        {
+          "key": "b",
+          "label": "b",
+          "default": "8"
+        }
+      ],
+      "desc": "y=ax+b mod 26；支持解码、编码和全参数爆破。"
+    },
+    {
+      "id": "in_checksec",
+      "name": "checksec（ELF/PE）",
+      "type": "internal",
+      "category": "逆向与安卓",
+      "op": "checksec",
+      "desc": "检查 PIE/NX/Canary/RELRO，PE 的 ASLR/DEP/CFG。"
+    },
+    {
+      "id": "in_peinfo",
+      "name": "PE 结构信息",
+      "type": "internal",
+      "category": "逆向与安卓",
+      "op": "pe_info",
+      "desc": "节表、熵、导入 DLL、加壳提示（基于 pefile）。"
+    },
+    {
+      "id": "ext_ghidra",
+      "name": "Ghidra（GUI）",
+      "type": "gui",
+      "category": "逆向与安卓",
+      "command": "cmd /c start \"\" \"{project}/tools/ghidra/ghidraRun.bat\"",
+      "needs_file": false,
+      "cwd": "project",
+      "desc": "启动 Ghidra，之后在工具里新建/打开项目。",
+      "requires": [
+        "{project}/tools/ghidra/ghidraRun.bat"
+      ],
+      "provider": "cmd"
+    },
+    {
+      "id": "ext_ida",
+      "name": "IDA Pro 64（GUI）",
+      "type": "gui",
+      "category": "逆向与安卓",
+      "command": "\"{project}/tools/ida/ida64.exe\" \"{file}\"",
+      "cwd": "project",
+      "desc": "用 IDA 64 打开选中的二进制。",
+      "provider": "ida64",
+      "requires": [
+        "{project}/tools/ida/ida64.exe"
+      ]
+    },
+    {
+      "id": "ext_x64dbg",
+      "name": "x64dbg（GUI）",
+      "type": "gui",
+      "category": "逆向与安卓",
+      "command": "\"{project}/tools/x64dbg/x64dbg.exe\" \"{file}\"",
+      "cwd": "project",
+      "desc": "动态调试 64 位 PE。",
+      "provider": "x64dbg",
+      "requires": [
+        "{project}/tools/x64dbg/x64dbg.exe"
+      ]
+    },
+    {
+      "id": "ext_x32dbg",
+      "name": "x32dbg（GUI）",
+      "type": "gui",
+      "category": "逆向与安卓",
+      "command": "\"{project}/tools/x64dbg/x32dbg.exe\" \"{file}\"",
+      "cwd": "project",
+      "desc": "动态调试 32 位 PE。",
+      "provider": "x32dbg",
+      "requires": [
+        "{project}/tools/x64dbg/x32dbg.exe"
+      ]
+    },
+    {
+      "id": "ext_openssl_x509",
+      "name": "OpenSSL 证书解析",
+      "type": "cmd",
+      "category": "密码与爆破",
+      "command": "openssl x509 -in \"{file}\" -text -noout",
+      "desc": "查看 PEM/DER 证书字段、公钥、有效期。",
+      "provider": "openssl"
+    },
+    {
+      "id": "ext_openssl_asn1",
+      "name": "OpenSSL ASN.1 解析",
+      "type": "cmd",
+      "category": "密码与爆破",
+      "command": "openssl asn1parse -in \"{file}\" -i",
+      "desc": "逐层解析 DER/PEM 结构，密钥题常用。",
+      "provider": "openssl"
+    },
+    {
+      "id": "ext_openssl_enc",
+      "name": "OpenSSL 对称解密",
+      "type": "cmd_input",
+      "category": "密码与爆破",
+      "command": "openssl enc -d -{cipher} -pbkdf2 -in \"{file}\" -out \"{outdir}/{stem}_dec.bin\" -pass \"pass:{passwd}\"",
+      "inputs": [
+        {
+          "key": "cipher",
+          "label": "算法",
+          "default": "aes-256-cbc",
+          "hint": "aes-128-cbc / des-ede3-cbc ..."
+        },
+        {
+          "key": "passwd",
+          "label": "密码",
+          "default": "",
+          "secret": true
+        }
+      ],
+      "desc": "openssl enc 解密到 output；算法名不带前导 -。",
+      "provider": "openssl"
+    },
+    {
+      "id": "in_jwt",
+      "name": "JWT 解码 / 校验",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "jwt",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "secret",
+          "label": "HS 密钥",
+          "default": "",
+          "secret": true,
+          "hint": "填写则校验 HS256/384/512，留空只解码"
+        }
+      ],
+      "desc": "解码 JWT 的 header/payload，显示时间字段，可校验 HMAC 签名。"
+    },
+    {
+      "id": "in_hashcrack",
+      "name": "哈希短爆破",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "hash_crack",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "wordlist",
+          "label": "字典路径",
+          "default": "",
+          "hint": "可选，一行一个"
+        },
+        {
+          "key": "digits",
+          "label": "数字位数",
+          "default": "5",
+          "hint": "0=不跑纯数字"
+        }
+      ],
+      "desc": "内置常见口令 + 0~99999 数字，支持 MD5/SHA1/SHA256/SHA512。"
+    },
+    {
+      "id": "in_playfair",
+      "name": "Playfair 密码",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "playfair",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        },
+        {
+          "key": "key",
+          "label": "密钥",
+          "default": ""
+        }
+      ],
+      "desc": "5x5 方阵双字母替换，自动补 X、合并 I/J。"
+    },
+    {
+      "id": "in_columnar",
+      "name": "列置换密码",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "columnar",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode 或 encode"
+        },
+        {
+          "key": "key",
+          "label": "密钥",
+          "default": ""
+        }
+      ],
+      "desc": "按字母密钥做列置换，编码自动补 X。"
+    },
+    {
+      "id": "in_audiospec",
+      "name": "音频频谱图",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "audio_spectrum",
+      "inputs": [
+        {
+          "key": "fft",
+          "label": "FFT 大小",
+          "default": "2048"
+        },
+        {
+          "key": "hop",
+          "label": "步长",
+          "default": "1024"
+        }
+      ],
+      "desc": "PCM WAV 转 PNG 频谱图，音频隐写看字母/波形。"
+    },
+    {
+      "id": "in_fileheader",
+      "name": "文件头补全 / 移除",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "file_header",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "prepend",
+          "hint": "prepend 或 strip"
+        },
+        {
+          "key": "hex",
+          "label": "hex 头",
+          "default": "89504e470d0a1a0a"
+        },
+        {
+          "key": "count",
+          "label": "移除字节数",
+          "default": "0"
+        }
+      ],
+      "desc": "给无头文件补 magic，或去掉开头的干扰字节。"
+    },
+    {
+      "id": "in_timestamp",
+      "name": "时间戳转换",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "timestamp",
+      "source": "either",
+      "desc": "Unix 秒/毫秒、Windows FILETIME、日期字符串互转。"
+    },
+    {
+      "id": "ext_ffmpeg_wav",
+      "name": "ffmpeg 转 WAV",
+      "type": "cmd",
+      "category": "其他工具",
+      "command": "ffmpeg -y -i \"{file}\" \"{outdir}/{stem}.wav\"",
+      "timeout": 300,
+      "desc": "把音视频转成 PCM WAV，方便频谱/音频隐写分析。",
+      "provider": "ffmpeg"
+    },
+    {
+      "id": "ext_ffmpeg_spec",
+      "name": "ffmpeg 频谱图",
+      "type": "cmd",
+      "category": "其他工具",
+      "command": "ffmpeg -y -i \"{file}\" -lavfi \"showspectrumpic=s=1200x600:legend=0\" -frames:v 1 -c:v bmp \"{outdir}/{stem}_spectrum.bmp\"",
+      "timeout": 300,
+      "desc": "生成频谱 BMP（本机 ffmpeg 未编入 PNG 编码器，BMP 可直接用图片工具打开）。",
+      "provider": "ffmpeg"
+    },
+    {
+      "id": "ext_gpg_packets",
+      "name": "GPG 包结构",
+      "type": "cmd",
+      "category": "密码与爆破",
+      "command": "gpg --list-packets \"{file}\"",
+      "desc": "查看 PGP 消息/密钥的包结构，不修改文件。",
+      "provider": "gpg"
+    },
+    {
+      "id": "in_variantcipher",
+      "name": "维吉尼亚变种（Autokey/Beaufort/Porta）",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "variant_cipher",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "变种",
+          "default": "autokey",
+          "hint": "autokey / beaufort / variant / porta"
+        },
+        {
+          "key": "direction",
+          "label": "方向",
+          "default": "decode",
+          "hint": "decode / encode"
+        },
+        {
+          "key": "key",
+          "label": "密钥",
+          "default": ""
+        }
+      ],
+      "desc": "自动密钥、博福特、变种博福特、波尔塔四种变体。"
+    },
+    {
+      "id": "in_polybius",
+      "name": "Polybius 方格",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "polybius",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode"
+        },
+        {
+          "key": "key",
+          "label": "方格密钥",
+          "default": ""
+        }
+      ],
+      "desc": "5x5 坐标编码/解码，I/J 合并。"
+    },
+    {
+      "id": "in_bifid",
+      "name": "Bifid 密码",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "bifid",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode"
+        },
+        {
+          "key": "key",
+          "label": "方格密钥",
+          "default": ""
+        }
+      ],
+      "desc": "方格坐标分行/列重排的古典密码。"
+    },
+    {
+      "id": "in_hill",
+      "name": "Hill 希尔密码（2x2/3x3）",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "hill",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode"
+        },
+        {
+          "key": "key",
+          "label": "矩阵",
+          "default": "3,3,2,5",
+          "hint": "2x2 填 4 个数，3x3 填 9 个"
+        }
+      ],
+      "desc": "矩阵模 26 加解密，自动求模逆。"
+    },
+    {
+      "id": "in_rc4",
+      "name": "RC4",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "rc4",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "key",
+          "label": "密钥",
+          "default": "",
+          "hint": "0x 开头按 hex"
+        }
+      ],
+      "desc": "RC4 流密码加解密（同一操作）。"
+    },
+    {
+      "id": "in_basex",
+      "name": "Base58 / 62 / 94",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "basex",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "kind",
+          "label": "类型",
+          "default": "base58",
+          "hint": "base58 / base62 / base94"
+        },
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode"
+        }
+      ],
+      "desc": "比特币 Base58、Base62、Base94。"
+    },
+    {
+      "id": "in_zerowidth",
+      "name": "零宽字符隐写",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "zerowidth",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode"
+        }
+      ],
+      "desc": "\\u200b/\\u200c 提取或生成，txt/web 题常见。"
+    },
+    {
+      "id": "in_brainfuck",
+      "name": "Brainfuck / Ook",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "brainfuck",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "bf",
+          "hint": "bf / ook"
+        }
+      ],
+      "desc": "轻量解释器，带步数上限。"
+    },
+    {
+      "id": "in_weirdcodec",
+      "name": "冷门编码（QP/UTF-7/EBCDIC）",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "weirdcodec",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "qp_decode",
+          "hint": "qp / b64url / utf7 / punycode / ebcdic 的 _encode/_decode"
+        }
+      ],
+      "desc": "Quoted-Printable、Base64URL、UTF-7、Punycode、EBCDIC。"
+    },
+    {
+      "id": "in_jpegcheck",
+      "name": "JPEG 结构审计",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "jpeg_check",
+      "desc": "标记链、Exif/COM、尺寸、EOI 后附加数据。"
+    },
+    {
+      "id": "in_jpegheight",
+      "name": "JPEG 高度检测/修复",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "jpeg_height",
+      "source": "file",
+      "needs_file": true,
+      "inputs": [
+        {
+          "key": "height",
+          "label": "指定高度",
+          "default": "0",
+          "hint": "0=自动生成候选；也可填具体高度"
+        }
+      ],
+      "desc": "解析 JPEG 熵数据 MCU 行数，检测高度是否被改坏，生成候选高度图到预览区，选中后保存。"
+    },
+    {
+      "id": "in_gifframes",
+      "name": "GIF 帧提取",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "gif_frames",
+      "desc": "拆帧导出 PNG，显示延时与注释。"
+    },
+    {
+      "id": "in_bmpinfo",
+      "name": "BMP 信息",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "bmp_info",
+      "desc": "位深、调色板、像素偏移、尾部附加数据。"
+    },
+    {
+      "id": "in_tifftags",
+      "name": "TIFF 标签",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "tiff_tags",
+      "desc": "遍历 IFD 标签，找隐藏描述/软件字段。"
+    },
+    {
+      "id": "in_spacestego",
+      "name": "空白字符隐写",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "space_stego",
+      "source": "either",
+      "inputs": [
+        {
+          "key": "mode",
+          "label": "模式",
+          "default": "decode",
+          "hint": "decode / encode"
+        }
+      ],
+      "desc": "行尾空格/Tab 编码与提取。"
+    },
+    {
+      "id": "in_carveauto",
+      "name": "自动雕刻内嵌文件",
+      "type": "internal",
+      "category": "内置 · 基础",
+      "op": "carve_auto",
+      "inputs": [
+        {
+          "key": "min_size",
+          "label": "最小字节",
+          "default": "64"
+        },
+        {
+          "key": "max_files",
+          "label": "最多文件数",
+          "default": "10"
+        }
+      ],
+      "desc": "按文件头批量导出内嵌 PNG/JPEG/ZIP/PDF 等。"
+    },
+    {
+      "id": "in_pngdeep",
+      "name": "PNG 文本 / IDAT",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "png_deep",
+      "desc": "导出 tEXt/zTXt/iTXt 和解压后的 IDAT。"
+    },
+    {
+      "id": "in_qrdecode",
+      "name": "二维码 / 条码解码",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "qr_decode",
+      "desc": "zxing-cpp + pyzbar，自动尝试镜像/翻转/旋转/反色/放大。"
+    },
+    {
+      "id": "in_qrencode",
+      "name": "二维码生成",
+      "type": "internal",
+      "category": "密码与爆破",
+      "op": "qr_encode",
+      "source": "text",
+      "inputs": [
+        {
+          "key": "box",
+          "label": "像素块",
+          "default": "10"
+        },
+        {
+          "key": "border",
+          "label": "边框",
+          "default": "4"
+        }
+      ],
+      "desc": "文本生成 QR PNG 到 output。"
+    },
+    {
+      "id": "in_audiomorse",
+      "name": "音频摩尔斯解码",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "audio_morse",
+      "inputs": [
+        {
+          "key": "threshold",
+          "label": "阈值",
+          "default": "0",
+          "hint": "0=自动"
+        },
+        {
+          "key": "unit_ms",
+          "label": "点长(ms)",
+          "default": "0",
+          "hint": "0=自动"
+        }
+      ],
+      "desc": "PCM WAV 键控音 -> 摩尔斯文本。"
+    },
+    {
+      "id": "in_sstvvis",
+      "name": "SSTV 模式识别",
+      "type": "internal",
+      "category": "内置 · 隐写",
+      "op": "sstv_vis",
+      "desc": "识别 VIS 头与 SSTV 模式；图片解码交给 RX-SSTV。"
+    },
+    {
+      "id": "ext_wsl_exiftool",
+      "name": "WSL · ExifTool 元数据",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "wsl -e exiftool -a -u -g1 \"{wslfile}\"",
+      "desc": "调用 WSL 里的 exiftool（本机 12.40），自动转换 /mnt/d 路径。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_steghide",
+      "name": "WSL · steghide 提取",
+      "type": "cmd_input",
+      "category": "隐写与图片",
+      "command": "wsl -e steghide extract -sf \"{wslfile}\" -p \"{passwd}\" -xf \"{wsloutdir}/steghide_out.bin\" -f",
+      "inputs": [
+        {
+          "key": "passwd",
+          "label": "密码",
+          "default": "",
+          "secret": true
+        }
+      ],
+      "desc": "调用 WSL 里的 steghide，产物写到 output。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_outguess",
+      "name": "WSL · outguess 提取",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "wsl -e outguess -r \"{wslfile}\" \"{wsloutdir}/outguess_out.bin\"",
+      "timeout": 300,
+      "desc": "调用 WSL 里的 OutGuess 提取隐写数据，产物落到输入文件同级目录。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_zsteg",
+      "name": "WSL · zsteg（PNG/BMP LSB）",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "wsl -e zsteg -a \"{wslfile}\"",
+      "desc": "调用 WSL 里的 zsteg 穷举 LSB/MSB。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_pngcheck",
+      "name": "WSL · pngcheck 校验",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "command": "wsl -e pngcheck -v \"{wslfile}\"",
+      "desc": "调用 WSL 里的 pngcheck。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_foremost",
+      "name": "WSL · foremost 文件雕刻",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "wsl -e foremost -T -i \"{wslfile}\" -o \"{wsloutdir}/foremost\"",
+      "timeout": 600,
+      "desc": "调用 WSL 里的 foremost，产物在 output/foremost。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_binwalk",
+      "name": "WSL · binwalk 分离",
+      "type": "cmd",
+      "category": "文件与二进制",
+      "command": "wsl -e binwalk -Me -C \"{wsloutdir}\" \"{wslfile}\"",
+      "timeout": 600,
+      "desc": "调用 WSL 里的 binwalk 递归提取到输入文件同级目录。",
+      "provider": "wsl"
+    },
+    {
+      "id": "ext_wsl_tesseract",
+      "name": "WSL · Tesseract OCR",
+      "type": "cmd",
+      "category": "其他工具",
+      "command": "wsl -e tesseract \"{wslfile}\" stdout -l \"{lang}\"",
+      "timeout": 300,
+      "inputs": [
+        {
+          "key": "lang",
+          "label": "语言",
+          "default": "eng",
+          "hint": "chi_sim 需装语言包"
+        }
+      ],
+      "desc": "图片 OCR，验证码/截图题可用。",
+      "provider": "wsl"
+    }
+  ],
+  "presets": [
+    {
+      "id": "triage",
+      "name": "杂项快速筛查",
+      "desc": "文件识别 → 特征扫描 → Flag 扫描 → 字符串 → 熵值 → PNG 审计 → 外部工具",
+      "steps": [
+        "in_filetype",
+        "in_magic",
+        "in_flagscan",
+        "in_strings",
+        "in_entropy",
+        "in_pngcheck",
+        "in_zipcheck",
+        "ext_exiftool",
+        "ext_binwalk_scan",
+        "ext_zsteg"
+      ]
+    },
+    {
+      "id": "png",
+      "name": "PNG 隐写专项",
+      "steps": [
+        "in_pngcheck",
+        "in_pnglsb",
+        "ext_pngcheck",
+        "ext_zsteg",
+        "ext_tweakpng"
+      ]
+    },
+    {
+      "id": "zip",
+      "name": "压缩包专项",
+      "steps": [
+        "in_zipcheck",
+        "in_zipfix",
+        "ext_7zlist"
+      ]
+    },
+    {
+      "id": "traffic",
+      "name": "流量分析专项",
+      "steps": [
+        "in_filetype",
+        "ext_capinfos",
+        "ext_tshark_phs",
+        "ext_tshark_http",
+        "ext_tshark_export"
+      ]
+    },
+    {
+      "id": "xor",
+      "name": "XOR / 编码专项",
+      "steps": [
+        "in_xorsingle",
+        "in_xorrepeat",
+        "in_base",
+        "in_caesar"
+      ]
+    }
+  ],
+  "providers": {
+    "010editor": {
+      "exe": "010Editor.exe",
+      "candidates": [
+        "C:/Program Files/010 Editor/010Editor.exe"
+      ],
+      "label": "010editor"
+    },
+    "7z": {
+      "exe": "7z",
+      "candidates": [
+        "{project}/tools/7-Zip/7z.exe",
+        "C:/Program Files/7-Zip/7z.exe"
+      ],
+      "label": "7-Zip"
+    },
+    "apktool": {
+      "exe": "apktool",
+      "candidates": [
+        "C:/Tools/apktool/apktool.bat"
+      ],
+      "label": "apktool"
+    },
+    "archpr": {
+      "exe": "ARCHPR.exe",
+      "candidates": [
+        "C:/Program Files (x86)/Elcomsoft Password Recovery/Advanced Archive Password Recovery/ARCHPR.exe"
+      ],
+      "label": "archpr"
+    },
+    "be-berylenigma": {
+      "exe": "BE-BerylEnigma.exe",
+      "candidates": [
+        "{project}/tools/gui/BerylEnigma/BE-BerylEnigma.exe"
+      ],
+      "label": "be-berylenigma"
+    },
+    "binwalk": {
+      "exe": "binwalk",
+      "candidates": [
+        "{project}/tools/binwalk/binwalk.exe",
+        "C:/Tools/binwalk/binwalk.exe"
+      ],
+      "label": "binwalk"
+    },
+    "bkcrack": {
+      "exe": "bkcrack",
+      "candidates": [
+        "{project}/tools/bkcrack/bkcrack.exe"
+      ],
+      "label": "bkcrack"
+    },
+    "capinfos": {
+      "exe": "capinfos",
+      "candidates": [
+        "C:/Program Files/Wireshark/capinfos.exe"
+      ],
+      "label": "capinfos"
+    },
+    "cmd": {
+      "exe": "cmd",
+      "candidates": [
+        "C:/Windows/System32/cmd.exe"
+      ],
+      "label": "cmd"
+    },
+    "cqr": {
+      "exe": "CQR.exe",
+      "candidates": [
+        "{project}/tools/qr_research/CQR.exe"
+      ],
+      "label": "cqr"
+    },
+    "exiftool": {
+      "exe": "exiftool",
+      "candidates": [
+        "{project}/tools/exiftool/ExifTool.exe",
+        "D:/Tools/exiftool/exiftool.exe",
+        "C:/Tools/exiftool/exiftool.exe"
+      ],
+      "label": "exiftool"
+    },
+    "ffmpeg": {
+      "exe": "ffmpeg",
+      "candidates": [
+        "{project}/tools/ffmpeg/ffmpeg.exe"
+      ],
+      "label": "ffmpeg"
+    },
+    "ffprobe": {
+      "exe": "ffprobe",
+      "candidates": [
+        "{project}/tools/ffmpeg/ffprobe.exe"
+      ],
+      "label": "ffprobe"
+    },
+    "file": {
+      "exe": "file",
+      "label": "file"
+    },
+    "foremost": {
+      "exe": "foremost",
+      "candidates": [
+        "C:/Tools/foremost/foremost.exe"
+      ],
+      "label": "foremost"
+    },
+    "gpg": {
+      "exe": "gpg",
+      "label": "gpg"
+    },
+    "hashcat": {
+      "exe": "hashcat",
+      "label": "hashcat"
+    },
+    "ida64": {
+      "exe": "ida64.exe",
+      "label": "ida64"
+    },
+    "jadx": {
+      "exe": "jadx",
+      "candidates": [
+        "C:/Tools/jadx/bin/jadx.bat"
+      ],
+      "label": "jadx"
+    },
+    "javaw": {
+      "exe": "javaw",
+      "candidates": [
+        "{project}/tools/jre/bin/javaw.exe",
+        "C:/Program Files/Common Files/Oracle/Java/javapath/javaw.exe",
+        "C:/Program Files/Common Files/Oracle/Java/java8path/javaw.exe"
+      ],
+      "label": "Java GUI"
+    },
+    "john": {
+      "exe": "john",
+      "label": "john"
+    },
+    "objdump": {
+      "exe": "objdump",
+      "candidates": [
+        "{project}/tools/binutils/objdump.exe"
+      ],
+      "label": "objdump"
+    },
+    "openssl": {
+      "exe": "openssl",
+      "label": "openssl"
+    },
+    "outguess": {
+      "exe": "outguess",
+      "label": "outguess"
+    },
+    "pdftotext": {
+      "exe": "pdftotext",
+      "candidates": [
+        "{project}/tools/pdftotext/pdftotext.exe"
+      ],
+      "label": "pdftotext"
+    },
+    "pngcheck": {
+      "exe": "pngcheck",
+      "candidates": [
+        "C:/Tools/pngcheck/pngcheck.exe"
+      ],
+      "label": "pngcheck"
+    },
+    "qemu-img": {
+      "exe": "qemu-img",
+      "candidates": [
+        "{project}/tools/qemu-img/qemu-img.exe"
+      ],
+      "label": "qemu-img"
+    },
+    "readelf": {
+      "exe": "readelf",
+      "candidates": [
+        "{project}/tools/binutils/readelf.exe"
+      ],
+      "label": "readelf"
+    },
+    "rxsstv": {
+      "exe": "RXSSTV.exe",
+      "candidates": [
+        "{project}/tools/RX-SSTV/RXSSTV.exe"
+      ],
+      "label": "rxsstv"
+    },
+    "sqlite3": {
+      "exe": "sqlite3",
+      "candidates": [
+        "{project}/tools/sqlite3/sqlite3.exe"
+      ],
+      "label": "sqlite3"
+    },
+    "stegdetect": {
+      "exe": "stegdetect",
+      "label": "stegdetect"
+    },
+    "steghide": {
+      "exe": "steghide",
+      "candidates": [
+        "C:/Tools/steghide/steghide.exe"
+      ],
+      "label": "steghide"
+    },
+    "strings": {
+      "exe": "strings",
+      "candidates": [
+        "{project}/tools/binutils/strings.exe"
+      ],
+      "label": "strings"
+    },
+    "tshark": {
+      "exe": "tshark",
+      "candidates": [
+        "C:/Program Files/Wireshark/tshark.exe"
+      ],
+      "label": "tshark"
+    },
+    "tweakpng": {
+      "exe": "tweakpng",
+      "candidates": [
+        "{project}/tools/tweakpng/x64/tweakpng.exe"
+      ],
+      "label": "tweakpng"
+    },
+    "unzip": {
+      "exe": "unzip",
+      "label": "unzip"
+    },
+    "upx": {
+      "exe": "upx",
+      "candidates": [
+        "{project}/tools/upx/upx.exe"
+      ],
+      "label": "upx"
+    },
+    "vol": {
+      "exe": "vol.exe",
+      "candidates": [
+        "{project}/tools/volatility3/vol.exe"
+      ],
+      "label": "vol"
+    },
+    "wsl": {
+      "exe": "wsl",
+      "candidates": [
+        "C:/Windows/System32/wsl.exe"
+      ],
+      "label": "WSL"
+    },
+    "x32dbg": {
+      "exe": "x32dbg.exe",
+      "label": "x32dbg"
+    },
+    "x64dbg": {
+      "exe": "x64dbg.exe",
+      "label": "x64dbg"
+    },
+    "xortool": {
+      "exe": "xortool",
+      "candidates": [
+        "C:/Tools/xortool/xortool.exe"
+      ],
+      "label": "xortool"
+    },
+    "xxd": {
+      "exe": "xxd",
+      "label": "xxd"
+    },
+    "zip2john": {
+      "exe": "zip2john",
+      "label": "zip2john"
+    },
+    "zsteg": {
+      "exe": "zsteg",
+      "candidates": [
+        "C:/Tools/zsteg/zsteg.bat"
+      ],
+      "label": "zsteg"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+第三方组件
+==========
+
+Python (PSF License)
+Tcl/Tk (Tcl/Tk License)
+Pillow (HPND)
+NumPy (BSD-3-Clause)
+pyzbar (MIT) + zbar (LGPL-2.1)
+qrcode (BSD-3-Clause)
+zxing-cpp (Apache-2.0)
+
+本程序只做调度，外部工具（exiftool/steghide/zsteg/7z 等）不随包分发，
+需要用户自行安装或放入 tools/ 目录，并遵守各自许可证。

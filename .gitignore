@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+build/
+build_pyi/
+dist/
+output/
+.ctfbox_state.json
+plugins.local.json
+tools/*
+!tools/*.md
+!tools/*.txt
+!tools/*.py
+*.zip
+*.exe
+*.7z
