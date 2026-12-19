@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.2
+
+- 新增配置导出与导入，导入前自动备份
+- 新增「检查更新」，可读取 GitHub 最新 Release
+- 支持把文件拖到 exe 上或用命令行参数打开文件
+- 工具导入和工具路径修改自动备份 plugins.json
+
 ## v0.2.1
 
 - 增补 John/zip2john、hashcat、OpenSSL、GPG、file、unzip、xxd

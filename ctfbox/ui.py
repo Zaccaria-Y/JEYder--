@@ -723,6 +723,9 @@ class App:
         import_menu.add_command(label="补全已有但缺失的工具…", command=self._open_import_missing)
         import_menu.add_command(label="添加工具箱没有的新工具…", command=self._add_custom_tool)
         file_menu.add_cascade(label="导入工具…", menu=import_menu)
+        file_menu.add_separator()
+        file_menu.add_command(label="导出配置…", command=self._export_config)
+        file_menu.add_command(label="导入配置…", command=self._import_config)
         file_menu.add_command(label="重新加载插件", accelerator="Ctrl+R", command=self._reload)
         self.restore_var = tk.BooleanVar(value=bool(self.state.get("restore_sessions", True)))
         file_menu.add_checkbutton(label="启动时恢复上次面板", variable=self.restore_var, command=self._save_state)
@@ -757,6 +760,7 @@ class App:
 
         help_menu = tk.Menu(menubar, tearoff=0)
         help_menu.add_command(label="使用说明", command=self._show_help)
+        help_menu.add_command(label="检查更新…", command=self._check_update)
         help_menu.add_command(label="环境自检", command=self._env_check)
         help_menu.add_command(label="关于", command=self._show_about)
         menubar.add_cascade(label="帮助", menu=help_menu)
@@ -3995,6 +3999,7 @@ class App:
                 entry["provider"] = provider_id
                 if Path(program).suffix.lower() in (".bat", ".cmd"):
                     entry["shell"] = True
+            self._backup_config()
             plugins.append(entry)
             config_path.write_text(
                 json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -4034,6 +4039,7 @@ class App:
                     tool_paths[plugin_id] = value.replace("\\", "/")
                 else:
                     tool_paths.pop(plugin_id, None)
+            self._backup_config()
             config["tool_paths"] = tool_paths
             config_path.write_text(
                 json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -4044,6 +4050,132 @@ class App:
         dialog.destroy()
         self._reload()
         self.status_var.set("工具路径已保存，插件已重载")
+
+    def _backup_config(self) -> None:
+        import shutil
+
+        path = Path(self.ps.path)
+        if path.is_file():
+            backup = path.with_name(path.name + "." + time.strftime("%Y%m%d_%H%M%S") + ".bak")
+            shutil.copy2(path, backup)
+
+    def _export_config(self) -> None:
+        source = Path(self.ps.path)
+        if not source.is_file():
+            self.status_var.set("找不到 plugins.json")
+            return
+        target = filedialog.asksaveasfilename(
+            title="导出配置文件",
+            defaultextension=".json",
+            initialfile=f"ylenia-config-{__version__}.json",
+            filetypes=[("JSON 配置", "*.json"), ("所有文件", "*.*")],
+            parent=self.root,
+        )
+        if not target:
+            return
+        try:
+            import shutil
+
+            shutil.copy2(source, target)
+            self.status_var.set(f"配置已导出: {target}")
+        except Exception as exc:
+            messagebox.showerror("导出失败", str(exc), parent=self.root)
+
+    def _import_config(self) -> None:
+        if any(session.running for session in self.sessions.values()):
+            self.status_var.set("还有面板在运行，先等待或取消后再导入配置")
+            return
+        source = filedialog.askopenfilename(
+            title="导入配置文件",
+            filetypes=[("JSON 配置", "*.json"), ("所有文件", "*.*")],
+            parent=self.root,
+        )
+        if not source:
+            return
+        try:
+            import json
+            from .model import PluginError, load_plugins
+
+            raw = json.loads(Path(source).read_text(encoding="utf-8-sig"))
+            if not isinstance(raw, dict) or not isinstance(raw.get("plugins"), list):
+                raise ValueError("不是有效的 Ylenia 插件配置")
+            tmp = Path(self.ps.path).with_name(".ylenia_import_check.json")
+            tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            try:
+                load_plugins(tmp)
+            finally:
+                tmp.unlink(missing_ok=True)
+            self._backup_config()
+            Path(self.ps.path).write_text(
+                json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            self._reload()
+            self.status_var.set("配置已导入并重载；原配置已自动备份")
+        except (PluginError, ValueError, OSError, json.JSONDecodeError) as exc:
+            messagebox.showerror("导入失败", str(exc), parent=self.root)
+
+    @staticmethod
+    def _version_key(value: str) -> tuple:
+        import re
+
+        return tuple(int(part) for part in re.findall(r"\d+", value)[:4]) or (0,)
+
+    def _check_update(self) -> None:
+        import json
+        import threading
+        import urllib.request
+
+        if getattr(self, "_update_checking", False):
+            return
+        self._update_checking = True
+        self.status_var.set("正在检查 GitHub 最新版本…")
+
+        def worker():
+            tag = ""
+            url = "https://github.com/Zaccaria-Y/JEYder--/releases/latest"
+            notice = ""
+            try:
+                request = urllib.request.Request(
+                    "https://api.github.com/repos/Zaccaria-Y/JEYder--/releases/latest",
+                    headers={"User-Agent": "Ylenia-CTF-ToolsBox"},
+                )
+                with urllib.request.urlopen(request, timeout=10) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                tag = str(data.get("tag_name") or "").lstrip("vV")
+                url = str(data.get("html_url") or url)
+                if self._version_key(tag) > self._version_key(__version__):
+                    notice = "new"
+                elif tag:
+                    notice = "current"
+                else:
+                    notice = "error"
+            except Exception as exc:
+                notice = "error"
+                tag = str(exc)
+            self.root.after(0, self._update_check_finished, notice, tag, url)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _update_check_finished(self, notice: str, tag: str, url: str) -> None:
+        self._update_checking = False
+        if notice == "new":
+            if messagebox.askyesno(
+                "发现新版本",
+                f"GitHub 最新版本是 v{tag}，当前版本是 v{__version__}。\n是否打开发布页面下载？",
+                parent=self.root,
+            ):
+                webbrowser.open(url)
+            self.status_var.set(f"发现新版本 v{tag}")
+        elif notice == "current":
+            messagebox.showinfo("检查更新", f"当前已是最新版本 v{__version__}。", parent=self.root)
+            self.status_var.set(f"已是最新版本 v{__version__}")
+        else:
+            messagebox.showwarning(
+                "检查更新失败",
+                f"无法访问 GitHub 更新服务：\n{tag}\n\n可以手动打开：\n{url}",
+                parent=self.root,
+            )
+            self.status_var.set("检查更新失败")
 
     def _open_config(self) -> None:
         try:
@@ -4215,7 +4347,7 @@ class App:
         self.root.destroy()
 
 
-def launch(pluginset: PluginSet, open_plugin: str | None = None) -> None:
+def launch(pluginset: PluginSet, open_plugin: str | None = None, initial_file: str | None = None) -> None:
     if os.name == "nt":
         try:
             import ctypes
@@ -4226,6 +4358,11 @@ def launch(pluginset: PluginSet, open_plugin: str | None = None) -> None:
     root = tk.Tk()
     root.withdraw()
     app = App(root, pluginset)
+    if initial_file:
+        try:
+            app._set_global_file(str(Path(initial_file).resolve()))
+        except Exception:
+            pass
     if open_plugin:
         plugin = pluginset.by_id(open_plugin)
         if plugin is not None:

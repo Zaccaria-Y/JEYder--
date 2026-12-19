@@ -222,6 +222,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--text", help="--run 使用的内联文本（XOR / Base / 哈希等，无需文件）")
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="覆盖插件输入参数，可重复")
     parser.add_argument("--report", action="store_true", help="把本次执行追加到 report.txt")
+    parser.add_argument("open_file", nargs="?", help="启动 GUI 并载入这个文件（可以把文件拖到 exe 上）")
     return parser
 
 
@@ -244,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             print(f"无法启动图形界面: {exc}", file=sys.stderr)
             return 2
-        launch(ps, open_plugin=plugin.id)
+        launch(ps, open_plugin=plugin.id, initial_file=args.open_file)
         return 0
     if args.list:
         return cmd_list(ps)
@@ -268,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"无法启动图形界面: {exc}", file=sys.stderr)
         print("可以改用命令行: python -m ctfbox --list", file=sys.stderr)
         return 2
-    launch(ps)
+    launch(ps, initial_file=args.open_file)
     return 0
 
 
