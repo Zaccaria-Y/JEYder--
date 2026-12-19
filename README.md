@@ -220,7 +220,6 @@ dist/YleniaCTFBox-<version>-win64.zip   （完整包约 375 MB，解压后约 50
 Volatility 3、qemu-img、UPX、ffprobe、sqlite3、StegSolve（jar）、
 tshark / capinfos / dumpcap、strings / readelf / objdump / gdb、TweakPNG、010 Editor、QR Research、bkcrack、Ghidra、IDA、x64dbg/x32dbg、
 OpenSSL、ffmpeg、GPG。
-两个目录只做了只读扫描，没有修改其中任何文件。
 
 另外还接入了本机常用 GUI：TweakPNG（x64）、ARCHPR 压缩包密码恢复、
 RX-SSTV 音频解码、010 Editor、QR Research。它们都做成「无需输入文件」的启动器，
@@ -229,8 +228,6 @@ RX-SSTV 音频解码、010 Editor、QR Research。它们都做成「无需输入
 另外从天狐渗透工具箱（`D:\CTF\天狐渗透工具箱-社区版V3.0\tools`）里挑了几个对杂项/逆向有用的 GUI 工具：
 **BerylEnigma**（编解码/RSA/古典密码）、**DecryptTools**（常见 Web 加密）、
 **BlueTeamTools**（编码/JWT/反序列化）、**JD-GUI**（jar/class 反编译）。
-天狐里数量最多的是 Web 渗透/漏洞利用/WebShell 管理类工具（Cobalt Strike、Behinder、mimikatz 等），
-与杂项/隐写定位不符，也有明显攻击性，因此**没有接入**。
 
 ### 可选外部工具怎么装
 
@@ -516,7 +513,6 @@ D:\CoT\
 11. **工具路径配置页**：在文件菜单里为每个外部工具指定 exe，留空则自动查找；
     保存后写回 plugins.json 并重载。
 
-尚未做（原描述的后续迭代）：插件管理图形界面、单工具路径配置页、批量文件、拖拽、流量对象可视化、LSB 图片预览窗。
 
 ---
 
