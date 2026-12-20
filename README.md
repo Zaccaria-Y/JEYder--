@@ -22,6 +22,8 @@ Ylenia CTF ToolsBox 是面向 CTF 竞赛、安全分析与电子数据取证场�
 
 从 [Releases](https://github.com/Zaccaria-Y/JEYder--/releases/latest) 下载：
 
+> 运行发布版请从 Releases 下载压缩包。源码目录中的启动脚本用于开发环境，需要 Python，不属于发布包内容。
+
 ~~~text
 YleniaCTFBox-0.2.2-win64.zip
 ~~~
