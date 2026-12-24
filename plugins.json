@@ -11,7 +11,6 @@
     "extra_paths": [],
     "ask_inputs": false,
     "max_parallel": 4,
-    "splash": true,
     "output_mode": "input"
   },
   "tool_paths": {},
@@ -271,9 +270,15 @@
           "key": "max_bytes",
           "label": "最大字节",
           "default": "4096"
+        },
+        {
+          "key": "bitorder",
+          "label": "位序",
+          "default": "msb",
+          "hint": "msb=高位在前；lsb=低位在前"
         }
       ],
-      "desc": "扫描 0-7 位平面 × RGB(A) 通道，输出可读文本与原始比特流。"
+      "desc": "扫描 0-7 位平面 × RGB(A) 通道与位序；检测到图片载荷会保存为图片并直接预览。"
     },
     {
       "id": "in_zipcheck",
@@ -1921,6 +1926,122 @@
       ],
       "desc": "图片 OCR，验证码/截图题可用。",
       "provider": "wsl"
+    },
+    {
+      "id": "ext_snow_decode",
+      "name": "SNOW 隐写提取",
+      "type": "cmd_input",
+      "category": "隐写与图片",
+      "provider": "snow",
+      "command": "SNOW.EXE -C -p \"{passwd}\" \"{file}\"",
+      "inputs": [
+        {
+          "key": "passwd",
+          "label": "解析口令",
+          "default": "",
+          "hint": "SNOW 提取口令；未加密可留空"
+        }
+      ],
+      "needs_file": true,
+      "source": "file",
+      "save_report": true,
+      "desc": "提取文本行尾空格/Tab 中的 SNOW 隐藏消息（-C 解压，可选 ICE 口令）。"
+    },
+    {
+      "id": "ext_snow_encode",
+      "name": "SNOW 隐写写入",
+      "type": "cmd_input",
+      "category": "隐写与图片",
+      "provider": "snow",
+      "command": "SNOW.EXE -C -m \"{message}\" -p \"{passwd}\" \"{file}\" \"{outdir}/{stem}_snow.txt\"",
+      "inputs": [
+        {
+          "key": "message",
+          "label": "隐藏消息",
+          "default": "",
+          "hint": "要写入的文本"
+        },
+        {
+          "key": "passwd",
+          "label": "加密口令",
+          "default": "",
+          "hint": "可留空"
+        }
+      ],
+      "needs_file": true,
+      "source": "file",
+      "save_report": true,
+      "desc": "把消息通过行尾空格/Tab 写入文本副本；原文件不改动。"
+    },
+    {
+      "id": "ext_snow_capacity",
+      "name": "SNOW 容量检测",
+      "type": "cmd",
+      "category": "隐写与图片",
+      "provider": "snow",
+      "command": "SNOW.EXE -S -l 72 \"{file}\"",
+      "needs_file": true,
+      "source": "file",
+      "save_report": true,
+      "desc": "估算文本文件可隐藏的 SNOW 数据容量。"
+    },
+    {
+      "id": "ext_zipcenop",
+      "name": "ZipCenOp 伪加密修复",
+      "type": "cmd",
+      "category": "压缩包",
+      "provider": "zipcenop",
+      "command": "repair.cmd \"{file}\"",
+      "requires": [
+        "{project}/tools/gui/ZipCenOp/ZipCenOp.jar",
+        "{project}/tools/gui/ZipCenOp/repair.cmd"
+      ],
+      "needs_file": true,
+      "source": "file",
+      "save_report": true,
+      "desc": "仅适用于 ZIP 伪加密；使用 Java 8，修复前生成 .bak，修复后用 7-Zip 校验，失败时自动恢复原文件。"
+    },
+    {
+      "id": "in_sqlitebrowse",
+      "name": "SQLite 数据库浏览",
+      "type": "internal",
+      "category": "文件与二进制",
+      "op": "sqlite_browse",
+      "source": "file",
+      "needs_file": true,
+      "inputs": [
+        {
+          "key": "table",
+          "label": "表名",
+          "default": "",
+          "hint": "留空显示全部表"
+        },
+        {
+          "key": "limit",
+          "label": "行数上限",
+          "default": "20",
+          "hint": "每表最多预览行数"
+        }
+      ],
+      "desc": "读取 SQLite 表结构、列名、行数和数据预览，支持 BLOB 十六进制预览。"
+    },
+    {
+      "id": "in_office",
+      "name": "Office 文档提取",
+      "type": "internal",
+      "category": "文件与二进制",
+      "op": "office_dump",
+      "source": "file",
+      "needs_file": true,
+      "inputs": [
+        {
+          "key": "extract",
+          "label": "提取媒体",
+          "default": "0",
+          "hint": "填 1 时将 word/xl/ppt media 写到输出目录"
+        }
+      ],
+      "desc": "查看 DOCX/XLSX/PPTX 条目，提取正文文本与嵌入媒体。"
     }
   ],
   "presets": [
@@ -2289,6 +2410,20 @@
         "C:/Tools/zsteg/zsteg.bat"
       ],
       "label": "zsteg"
+    },
+    "snow": {
+      "label": "SNOW 隐写",
+      "exe": "SNOW.EXE",
+      "candidates": [
+        "{project}/tools/snow/SNOW.EXE"
+      ]
+    },
+    "zipcenop": {
+      "label": "ZipCenOp",
+      "exe": "repair.cmd",
+      "candidates": [
+        "{project}/tools/gui/ZipCenOp/repair.cmd"
+      ]
     }
   }
 }

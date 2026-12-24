@@ -110,6 +110,7 @@ class Session:
     frame: ttk.Frame | None = None
     head: ttk.Frame | None = None
     config: ttk.Frame | None = None
+    config_inner: ttk.Frame | None = None
     output_frame: ttk.Frame | None = None
     output: tk.Text | None = None
     status_var: tk.StringVar | None = None
@@ -144,6 +145,7 @@ class Session:
     preview_target: str = ""
     paned: ttk.Panedwindow | None = None
     output_pane: ttk.Frame | None = None
+    output_split: ttk.Panedwindow | None = None
     config_width: int = 430
     sash_initialized: bool = False
 
@@ -356,7 +358,9 @@ class TabView(ttk.Frame):
         self._items.append(item)
 
         for widget in (frame, label):
-            widget.bind("<Button-1>", lambda _e, c=child: self.select(c))
+            widget.bind("<ButtonPress-1>", lambda e, c=child, it=item: self._drag_start(e, c, it))
+            widget.bind("<B1-Motion>", lambda e, c=child: self._drag_motion(e, c))
+            widget.bind("<ButtonRelease-1>", lambda e: self._drag_end(e))
             widget.bind("<Button-2>", lambda _e, c=child: self._middle(c))
             widget.bind("<Button-3>", lambda e, c=child: self._context(c, e))
         close.bind("<Button-1>", lambda _e, c=child: self._close(c))
@@ -365,6 +369,44 @@ class TabView(ttk.Frame):
         close.bind("<Enter>", lambda _e, it=item: it["close"].configure(foreground=COLORS["err"]))
         close.bind("<Leave>", lambda _e, it=item: it["close"].configure(foreground=COLORS["muted"]))
         self.select(child)
+
+    def _drag_start(self, event, child, item) -> None:
+        self.select(child)
+        self._drag_child = child
+        self._drag_start_x = event.x_root
+
+    def _drag_motion(self, event, child) -> None:
+        if not hasattr(self, "_drag_child") or self._drag_child != child:
+            return
+        if abs(event.x_root - getattr(self, "_drag_start_x", event.x_root)) < 8:
+            return
+        target = None
+        for item in self._items:
+            frame = item["frame"]
+            try:
+                left = frame.winfo_rootx()
+                right = left + frame.winfo_width()
+                if left <= event.x_root < right:
+                    target = item
+                    break
+            except tk.TclError:
+                continue
+        if target is None or target["child"] is child:
+            return
+        item = self._find(child)
+        if item is None:
+            return
+        self._items.remove(item)
+        self._items.insert(self._items.index(target) + (1 if event.x_root > target["frame"].winfo_rootx() + target["frame"].winfo_width() / 2 else 0), item)
+        for entry in self._items:
+            entry["frame"].pack_forget()
+        for entry in self._items:
+            entry["frame"].pack(side="left", padx=(0, 2), pady=(3, 0))
+        self._style(item, True)
+
+    def _drag_end(self, _event=None) -> None:
+        if hasattr(self, "_drag_child"):
+            del self._drag_child
 
     def _close(self, child) -> str:
         if self.on_close:
@@ -747,7 +789,7 @@ class App:
         panel_menu.add_command(label="关闭其他面板", command=self._close_others)
         panel_menu.add_command(label="关闭全部面板", command=self._close_all)
         panel_menu.add_command(label="清空当前输出", accelerator="Ctrl+L", command=self._clear_current)
-        panel_menu.add_command(label="导出当前输出", accelerator="Ctrl+S", command=self._save_current)
+        panel_menu.add_command(label="导出当前日志…", accelerator="Ctrl+S", command=self._save_current)
         panel_menu.add_separator()
         panel_menu.add_command(label="一键筛查", accelerator="F5", command=self._open_default_preset)
         preset_menu = tk.Menu(panel_menu, tearoff=0)
@@ -1024,6 +1066,105 @@ class App:
         self.root.bind("<Control-Tab>", lambda _e: self._cycle_tab(1))
         self.root.bind("<Control-Shift-Tab>", lambda _e: self._cycle_tab(-1))
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._install_text_shortcuts()
+
+    def _install_text_shortcuts(self) -> None:
+        for cls in ("TEntry", "Entry", "TCombobox"):
+            self.root.bind_class(cls, "<FocusIn>", self._entry_focus, add="+")
+            self.root.bind_class(cls, "<KeyRelease>", self._entry_key_release, add="+")
+            self.root.bind_class(cls, "<Control-z>", self._entry_undo, add="+")
+            self.root.bind_class(cls, "<Control-y>", self._entry_redo, add="+")
+            self.root.bind_class(cls, "<Control-Shift-Z>", self._entry_redo, add="+")
+            self.root.bind_class(cls, "<Control-a>", self._select_all_text, add="+")
+        self.root.bind_class("Text", "<Control-z>", self._text_undo, add="+")
+        self.root.bind_class("Text", "<Control-y>", self._text_redo, add="+")
+        self.root.bind_class("Text", "<Control-Shift-Z>", self._text_redo, add="+")
+        self.root.bind_class("Text", "<Control-a>", self._select_all_text, add="+")
+
+    @staticmethod
+    def _entry_focus(event) -> None:
+        widget = event.widget
+        setattr(widget, "_undo_stack", [widget.get()])
+        setattr(widget, "_undo_index", 0)
+
+    @staticmethod
+    def _entry_record(widget) -> None:
+        value = widget.get()
+        stack = getattr(widget, "_undo_stack", None)
+        index = getattr(widget, "_undo_index", 0)
+        if stack is None:
+            setattr(widget, "_undo_stack", [value])
+            setattr(widget, "_undo_index", 0)
+            return
+        if index < len(stack) - 1:
+            del stack[index + 1:]
+        if not stack or stack[-1] != value:
+            stack.append(value)
+            if len(stack) > 100:
+                del stack[: len(stack) - 100]
+            index = len(stack) - 1
+        setattr(widget, "_undo_index", index)
+
+    def _entry_key_release(self, event):
+        if event.state & 0x4 and event.keysym.lower() in ("z", "y", "a", "c"):
+            return None
+        self._entry_record(event.widget)
+        return None
+
+    def _entry_undo(self, event):
+        widget = event.widget
+        stack = getattr(widget, "_undo_stack", None)
+        index = getattr(widget, "_undo_index", 0)
+        if not stack or index <= 0:
+            return "break"
+        index -= 1
+        widget.delete(0, "end")
+        widget.insert(0, stack[index])
+        widget.icursor("end")
+        setattr(widget, "_undo_index", index)
+        return "break"
+
+    def _entry_redo(self, event):
+        widget = event.widget
+        stack = getattr(widget, "_undo_stack", None)
+        index = getattr(widget, "_undo_index", 0)
+        if not stack or index >= len(stack) - 1:
+            return "break"
+        index += 1
+        widget.delete(0, "end")
+        widget.insert(0, stack[index])
+        widget.icursor("end")
+        setattr(widget, "_undo_index", index)
+        return "break"
+
+    def _text_undo(self, event):
+        widget = event.widget
+        try:
+            if str(widget.cget("undo")) not in ("0", "false", ""):
+                widget.edit_undo()
+        except tk.TclError:
+            pass
+        return "break"
+
+    def _text_redo(self, event):
+        widget = event.widget
+        try:
+            if str(widget.cget("undo")) not in ("0", "false", ""):
+                widget.edit_redo()
+        except tk.TclError:
+            pass
+        return "break"
+
+    def _select_all_text(self, event):
+        widget = event.widget
+        try:
+            if isinstance(widget, tk.Text):
+                widget.tag_add("sel", "1.0", "end-1c")
+            else:
+                widget.selection_range(0, "end")
+        except (tk.TclError, AttributeError):
+            pass
+        return "break"
 
     def _restore_sessions(self) -> None:
         if not self.restore_var.get():
@@ -1072,11 +1213,52 @@ class App:
         if os.name != "nt":
             return
         try:
+            from tkinterdnd2 import DND_FILES
+
+            if hasattr(self.root, "drop_target_register") and hasattr(self.root, "dnd_bind"):
+                self.root.drop_target_register(DND_FILES)
+                self.root.dnd_bind("<<DropEnter>>", self._on_drag_enter)
+                self.root.dnd_bind("<<DropLeave>>", self._on_drag_leave)
+                self.root.dnd_bind("<<Drop>>", self._on_tkdnd_drop)
+                self.drop_hint = tk.Label(
+                    self.root,
+                    text="松开即可添加文件",
+                    background=COLORS["accent"],
+                    foreground="#ffffff",
+                    font=self.ui_bold,
+                    padx=18,
+                    pady=8,
+                    relief="flat",
+                )
+                self.dnd = None
+                return
+        except Exception:
+            pass
+        try:
             self.root.update_idletasks()
             self.dnd = WindowsDropTarget(self.root, self._on_drop)
         except Exception as exc:
             self.dnd = None
             self.status_var.set(f"拖放不可用（{exc}），请使用「选择文件」")
+
+    def _on_drag_enter(self, _event=None) -> None:
+        hint = getattr(self, "drop_hint", None)
+        if hint is not None:
+            hint.place(relx=0.5, rely=0.055, anchor="n")
+            hint.lift()
+
+    def _on_drag_leave(self, _event=None) -> None:
+        hint = getattr(self, "drop_hint", None)
+        if hint is not None:
+            hint.place_forget()
+
+    def _on_tkdnd_drop(self, event) -> None:
+        self._on_drag_leave()
+        try:
+            paths = [str(path) for path in self.root.tk.splitlist(event.data)]
+        except Exception:
+            paths = [str(event.data)]
+        self._on_drop(paths)
 
     def _update_title(self) -> None:
         session = self._current_session()
@@ -1118,7 +1300,18 @@ class App:
         import json
 
         sessions = []
-        for session in self.sessions.values():
+        ordered_sessions = []
+        try:
+            for tab in self.notebook.tabs():
+                for session in self.sessions.values():
+                    if str(session.frame) == tab:
+                        ordered_sessions.append(session)
+                        break
+        except Exception:
+            ordered_sessions = []
+        if not ordered_sessions:
+            ordered_sessions = list(self.sessions.values())
+        for session in ordered_sessions:
             item = {}
             if session.plugin is not None:
                 item["plugin"] = session.plugin.id
@@ -1878,24 +2071,49 @@ class App:
             activeforeground="#1e3a8a",
             cursor="hand2",
         )
-        btn.pack(fill="x", padx=5, pady=2)
+        btn.pack(fill="x", padx=5, pady=(2, 0))
         self.plugin_buttons.setdefault(plugin.id, []).append(btn)
         self.plugin_styles[plugin.id] = (bg, fg, selected, hover)
         if plugin.id not in self.visible_ids:
             self.visible_ids.append(plugin.id)
+        widgets = [btn]
+        description = " ".join((plugin.desc or "").split())
+        if description:
+            if len(description) > 46:
+                description = description[:45].rstrip() + "…"
+            desc_label = tk.Label(
+                self.scroll.inner,
+                text=description,
+                anchor="w",
+                justify="left",
+                padx=10,
+                pady=0,
+                wraplength=320,
+                font=(self.ui_font[0], 8),
+                background=bg,
+                foreground=COLORS["muted"],
+                cursor="hand2",
+            )
+            desc_label.pack(fill="x", padx=5, pady=(0, 4))
+            widgets.append(desc_label)
         if plugin.type == "web":
-            btn.bind("<Button-1>", lambda _e, p=plugin: self._open_web(p))
-            btn.bind("<Return>", lambda _e, p=plugin: self._open_web(p))
+            for widget in widgets:
+                widget.bind("<Button-1>", lambda _e, p=plugin: self._open_web(p))
+                widget.bind("<Return>", lambda _e, p=plugin: self._open_web(p))
         else:
-            btn.bind("<Button-1>", lambda _e, p=plugin: self._select_plugin(p))
-            btn.bind("<Double-Button-1>", lambda _e, p=plugin: self._open_plugin_session(p))
-            btn.bind("<Return>", lambda _e, p=plugin: self._open_plugin_session(p))
-            btn.bind("<Up>", lambda _e: self._move_plugin_selection(-1))
-            btn.bind("<Down>", lambda _e: self._move_plugin_selection(1))
-            btn.bind("<Button-3>", lambda e, p=plugin: self._on_plugin_right_click(e, p))
-        btn.bind("<Enter>", lambda _e, p=plugin: self._hover_plugin(p, True))
-        btn.bind("<Leave>", lambda _e, p=plugin: self._hover_plugin(p, False))
-        ToolTip(btn, lambda p=plugin: self._tooltip_text(p))
+            for widget in widgets:
+                widget.bind("<Button-1>", lambda _e, p=plugin: self._select_plugin(p))
+                widget.bind("<Double-Button-1>", lambda _e, p=plugin: self._open_plugin_session(p))
+                widget.bind("<Return>", lambda _e, p=plugin: self._open_plugin_session(p))
+                widget.bind("<Up>", lambda _e: self._move_plugin_selection(-1))
+                widget.bind("<Down>", lambda _e: self._move_plugin_selection(1))
+                widget.bind("<Button-3>", lambda e, p=plugin: self._on_plugin_right_click(e, p))
+        for widget in widgets:
+            widget.bind("<Enter>", lambda _e, p=plugin: self._hover_plugin(p, True))
+            widget.bind("<Leave>", lambda _e, p=plugin: self._hover_plugin(p, False))
+            ToolTip(widget, lambda p=plugin: self._tooltip_text(p))
+        for extra in widgets[1:]:
+            self.plugin_buttons[plugin.id].append(extra)
 
     def _tooltip_text(self, plugin: Plugin) -> str:
         res = self.resolutions.get(plugin.id)
@@ -2020,16 +2238,21 @@ class App:
 
         paned = ttk.Panedwindow(frame, orient=tk.HORIZONTAL)
         paned.pack(fill="both", expand=True, pady=(6, 0))
-        config = ttk.Frame(paned, padding=(0, 0, 6, 0))
+        config = ScrollFrame(paned)
         output_pane = ttk.Frame(paned)
         paned.add(config, weight=0)
         paned.add(output_pane, weight=1)
         session.paned = paned
         session.config = config
+        session.config_inner = config.inner
+        config = config.inner
         session.output_pane = output_pane
-        gallery = tk.Frame(output_pane, background=COLORS["panel"], height=0)
-        gallery.pack(fill="x", pady=(0, 4))
+        split = ttk.Panedwindow(output_pane, orient=tk.VERTICAL)
+        split.pack(fill="both", expand=True)
+        gallery = tk.Frame(split, background=COLORS["panel"], height=0)
         gallery.pack_propagate(False)
+        split.add(gallery, weight=0)
+        session.output_split = split
         session.gallery_frame = gallery
         def set_sash(_event=None):
             if session.sash_initialized or paned.winfo_width() < 300:
@@ -2180,13 +2403,60 @@ class App:
             label.configure(image="", text="")
             frame.configure(height=0)
 
+    def _build_action_bar(self, session: Session, plugin: Plugin | None, mode: str) -> None:
+        actions = ttk.Frame(getattr(session, "config_inner", None) or session.config)
+        actions.pack(fill="x", pady=(0, 6))
+        if mode == "gui":
+            session.exec_btn = ttk.Button(
+                actions, text="启动工具", style="Accent.TButton", command=lambda s=session: self._execute_session(s)
+            )
+            session.exec_btn.pack(side="left")
+            ttk.Button(actions, text="程序目录", command=lambda: self._reveal_program(plugin)).pack(side="left", padx=(6, 0))
+            ttk.Button(actions, text="输出目录", command=lambda s=session: self._open_session_output(s)).pack(side="left", padx=(6, 0))
+            ttk.Button(actions, text="关闭面板", command=lambda s=session: self._close_session(s)).pack(side="right")
+            return
+        label = "执行预设" if mode == "preset" else "执行"
+        session.exec_btn = ttk.Button(
+            actions, text=label, style="Accent.TButton", command=lambda s=session: self._execute_session(s)
+        )
+        session.exec_btn.pack(side="left")
+        session.cancel_btn = ttk.Button(
+            actions, text="取消", command=lambda s=session: self._cancel_session(s), state="disabled"
+        )
+        session.cancel_btn.pack(side="left", padx=(6, 0))
+        ttk.Button(actions, text="清空输出", command=lambda s=session: self._clear_output(s)).pack(side="left", padx=(6, 0))
+        if mode == "plugin":
+            ttk.Button(actions, text="复制命令", command=lambda s=session: self._copy_command(s)).pack(side="left", padx=(6, 0))
+        ttk.Button(actions, text="输出目录", command=lambda s=session: self._open_session_output(s)).pack(side="left", padx=(6, 0))
+
     def _build_plugin_session(self, session: Session) -> None:
         plugin = session.plugin
         if plugin.type == "gui":
             self._build_gui_session(session)
             return
         frame, config = self._build_session_shell(session)
+        self._build_action_bar(session, plugin, "plugin")
         self._build_plugin_help(config, session)
+
+        preview_box = ttk.LabelFrame(config, text="将执行", padding=6)
+        preview_box.pack(fill="x", pady=2)
+        preview_box.columnconfigure(0, weight=1)
+        preview = tk.Text(
+            preview_box,
+            height=2,
+            width=30,
+            wrap="word",
+            font=self.mono_font,
+            background="#f8fafc",
+            foreground="#0f172a",
+            relief="flat",
+            padx=5,
+            pady=3,
+            state="disabled",
+        )
+        preview.grid(row=0, column=0, sticky="ew")
+        session.preview = preview
+
 
         resolution = self.resolutions.get(plugin.id)
         if plugin.type != "internal" and resolution and resolution.status == "missing":
@@ -2220,7 +2490,6 @@ class App:
             info = ttk.Label(box, text="", style="Muted.TLabel")
             info.grid(row=1, column=0, columnspan=3, sticky="w", pady=(3, 0))
             session.file_info = info
-            self._build_image_preview(config, session)
 
         if plugin.source != "file":
             box = ttk.LabelFrame(config, text="直接输入文本（与文件二选一）", padding=6)
@@ -2256,44 +2525,11 @@ class App:
                         row=index * 2 + 1, column=1, sticky="w", pady=(0, 3)
                     )
 
-        preview_box = ttk.LabelFrame(config, text="将执行", padding=6)
-        preview_box.pack(fill="x", pady=2)
-        preview_box.columnconfigure(0, weight=1)
-        preview = tk.Text(
-            preview_box,
-            height=2,
-            width=30,
-            wrap="word",
-            font=self.mono_font,
-            background="#f8fafc",
-            foreground="#0f172a",
-            relief="flat",
-            padx=5,
-            pady=3,
-            state="disabled",
-        )
-        preview.grid(row=0, column=0, sticky="ew")
-        session.preview = preview
 
-        actions = ttk.Frame(config)
-        actions.pack(fill="x", pady=(4, 0))
-        session.exec_btn = ttk.Button(
-            actions, text="执行", style="Accent.TButton", command=lambda s=session: self._execute_session(s)
-        )
-        session.exec_btn.pack(side="left")
-        session.cancel_btn = ttk.Button(
-            actions, text="取消", command=lambda s=session: self._cancel_session(s), state="disabled"
-        )
-        session.cancel_btn.pack(side="left", padx=6)
-        ttk.Button(actions, text="清空输出", command=lambda s=session: self._clear_output(s)).pack(side="left")
-        ttk.Button(actions, text="复制命令", command=lambda s=session: self._copy_command(s)).pack(
-            side="left", padx=6
-        )
-        ttk.Button(
-            actions, text="打开输出文件夹", command=lambda s=session: self._open_session_output(s)
-        ).pack(side="left")
 
-        self._build_output_area(session, session.output_pane or frame)
+
+        self._build_image_preview(config, session)
+        self._build_output_area(session, session.output_split or session.output_pane or frame)
 
         session.file_var.trace_add("write", lambda *_: self._update_session_file_info(session))
         self._update_session_file_info(session)
@@ -2303,6 +2539,7 @@ class App:
         plugin = session.plugin
         frame, config = self._build_session_shell(session)
         resolution = self.resolutions.get(plugin.id)
+        self._build_action_bar(session, plugin, "gui")
 
         card = tk.Frame(
             config,
@@ -2390,19 +2627,6 @@ class App:
             session.file_info = info
             self._build_image_preview(config, session)
 
-        actions = ttk.Frame(config)
-        actions.pack(fill="x", pady=(6, 0))
-        session.exec_btn = ttk.Button(
-            actions, text="启动工具", style="Accent.TButton", command=lambda s=session: self._execute_session(s)
-        )
-        session.exec_btn.pack(side="left")
-        ttk.Button(actions, text="打开程序所在目录", command=lambda: self._reveal_program(plugin)).pack(
-            side="left", padx=6
-        )
-        ttk.Button(
-            actions, text="打开输出文件夹", command=lambda s=session: self._open_session_output(s)
-        ).pack(side="left")
-        ttk.Button(actions, text="关闭面板", command=lambda s=session: self._close_session(s)).pack(side="right")
 
         self._build_output_area(session, session.output_pane or frame, title="启动日志")
         session.file_var.trace_add("write", lambda *_: self._update_session_file_info(session))
@@ -2444,6 +2668,7 @@ class App:
     def _build_preset_session(self, session: Session) -> None:
         preset = session.preset
         frame, config = self._build_session_shell(session)
+        self._build_action_bar(session, None, "preset")
 
         box = ttk.LabelFrame(config, text="目标文件", padding=6)
         box.pack(fill="x", pady=2)
@@ -2480,20 +2705,6 @@ class App:
         session.steps_box = text
         self._fill_preset_steps(session)
 
-        actions = ttk.Frame(config)
-        actions.pack(fill="x", pady=(4, 0))
-        session.exec_btn = ttk.Button(
-            actions, text="执行预设", style="Accent.TButton", command=lambda s=session: self._execute_session(s)
-        )
-        session.exec_btn.pack(side="left")
-        session.cancel_btn = ttk.Button(
-            actions, text="取消", command=lambda s=session: self._cancel_session(s), state="disabled"
-        )
-        session.cancel_btn.pack(side="left", padx=6)
-        ttk.Button(actions, text="清空输出", command=lambda s=session: self._clear_output(s)).pack(side="left")
-        ttk.Button(
-            actions, text="打开输出文件夹", command=lambda s=session: self._open_session_output(s)
-        ).pack(side="left", padx=6)
 
         self._build_output_area(session, session.output_pane or frame)
         session.file_var.trace_add("write", lambda *_: self._update_session_file_info(session))
@@ -2522,9 +2733,12 @@ class App:
                 box.insert("end", f"{index:>2}. ✗ {plugin.name}（未安装，跳过）\n", "err")
         box.configure(state="disabled")
 
-    def _build_output_area(self, session: Session, parent, title: str = "输出") -> None:
+    def _build_output_area(self, session: Session, parent, title: str = "输出日志") -> None:
         out_frame = ttk.Frame(parent)
-        out_frame.pack(fill="both", expand=True, pady=(6, 0))
+        if isinstance(parent, ttk.Panedwindow):
+            parent.add(out_frame, weight=1)
+        else:
+            out_frame.pack(fill="both", expand=True, pady=(6, 0))
         session.output_frame = out_frame
         header = ttk.Frame(out_frame)
         header.pack(fill="x")
@@ -2537,7 +2751,7 @@ class App:
             foreground=COLORS["text"],
         ).pack(side="left")
         ttk.Button(header, text="复制", command=lambda s=session: self._copy_output(s)).pack(side="right")
-        ttk.Button(header, text="导出", command=lambda s=session: self._save_output(s)).pack(side="right", padx=4)
+        ttk.Button(header, text="导出日志…", command=lambda s=session: self._save_output(s)).pack(side="right", padx=4)
         ttk.Button(header, text="查找", command=lambda s=session: self._toggle_find(s)).pack(side="right")
         session.autoscroll = tk.BooleanVar(value=True)
         session.autoscroll_btn = ttk.Button(
@@ -2827,8 +3041,6 @@ class App:
 
         self._clear_output(session)
         self._clear_result_gallery(session)
-        if session.plugin is None or session.plugin.type != "gui":
-            self._collapse_config(session)
         for line in intro:
             self._append_line(session, line, "hdr")
         self._append_sep(session)
@@ -2991,7 +3203,8 @@ class App:
                 self._report(job, argv, 0, 0.0, text, False)
                 return 0
             except Exception as exc:
-                text = f"启动 GUI 失败: {exc}\n"
+                detail = self._humanize_error(str(exc)) or "程序启动失败。"
+                text = f"启动 GUI 失败: {detail}\n技术细节: {exc}\n"
                 self.events.put(("text", session.sid, text))
                 self._report(job, argv, -1, 0.0, text, False)
                 return -1
@@ -3043,6 +3256,21 @@ class App:
             return
         self.events.put(("text", session.sid, text if text.endswith("\n") else text + "\n"))
 
+    @staticmethod
+    def _humanize_error(error: str) -> str:
+        text = str(error or "").lower()
+        if "找不到文件" in text or "no such file" in text or "winerror 2" in text:
+            return "找不到程序文件。请确认工具已安装，或在「文件 → 导入工具…」中指定程序路径。"
+        if "winerror 5" in text or "access is denied" in text or "拒绝访问" in text:
+            return "没有权限访问该程序或文件。请检查权限，或将程序放到可写目录。"
+        if "winerror 267" in text or "目录名称无效" in text:
+            return "工作目录无效。请检查工具路径和输出目录设置。"
+        if "timed out" in text or "超时" in text:
+            return "执行超时。请检查工具是否需要更长时间，或在设置中调整超时时间。"
+        if "启动失败" in text or "failed to start" in text:
+            return "程序启动失败。请确认程序路径有效，并检查是否需要管理员权限或运行库。"
+        return ""
+
     def _footer(self, code, duration, output, error, cancelled, timed_out) -> str:
         if cancelled:
             state, tag = "⏹ 已取消", "note"
@@ -3055,7 +3283,12 @@ class App:
         size = len((output or "").encode("utf-8", "replace"))
         line = f"\n{state} · {duration:.2f}s · 输出 {size:,} 字节\n"
         if error and not cancelled:
-            line += f"  {error}\n"
+            friendly = self._humanize_error(error)
+            if friendly:
+                line += f"  建议: {friendly}\n"
+                line += f"  技术细节: {error}\n"
+            else:
+                line += f"  {error}\n"
         return line
 
     def _report(self, job: Job, argv, code, duration, output, cancelled: bool) -> None:
@@ -3148,6 +3381,12 @@ class App:
             child.destroy()
         frame.configure(height=0)
         session.gallery_photos = []
+        split = getattr(session, "output_split", None)
+        if split is not None:
+            try:
+                split.after_idle(lambda sp=split: sp.sashpos(0, 0))
+            except Exception:
+                pass
 
     def _show_result_gallery(self, session: Session) -> None:
         frame = getattr(session, "gallery_frame", None)
@@ -3227,7 +3466,23 @@ class App:
             ).pack()
             ttk.Button(card, text="保存", command=lambda p=path: save_one(p)).pack(pady=(1, 0))
         rows = (len(files) + columns - 1) // columns
-        frame.configure(height=34 + rows * (140 if columns > 4 else 154))
+        desired = 34 + rows * (140 if columns > 4 else 154)
+        frame.configure(height=desired)
+        split = getattr(session, "output_split", None)
+        if split is not None:
+            def apply_sash(sp=split, wanted=desired):
+                try:
+                    total = sp.winfo_height()
+                    if total > 320:
+                        target = max(200, min(wanted, total - 160))
+                        if wanted < int(total * 0.5):
+                            target = int(total * 0.5)
+                        sp.sashpos(0, int(target))
+                    else:
+                        sp.sashpos(0, int(wanted))
+                except Exception:
+                    pass
+            split.after(80, apply_sash)
 
     def _feed(self, session: Session, text: str, tag: str = "out") -> None:
         if session.capped:
@@ -3427,7 +3682,11 @@ class App:
             self.status_var.set("当前面板没有输出")
             return None
         path = export_text(content, self.outdir, prefix=session.title or "session", title=session.title)
-        self.status_var.set(f"已导出: {path}")
+        self.status_var.set(f"已导出日志: {path}")
+        try:
+            messagebox.showinfo("日志已导出", f"已导出当前面板日志。\n\n文件：{path}\n目录：{Path(path).parent}", parent=self.root)
+        except Exception:
+            pass
         return path
 
     def _clear_current(self) -> None:
@@ -4355,7 +4614,12 @@ def launch(pluginset: PluginSet, open_plugin: str | None = None, initial_file: s
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         except Exception:
             pass
-    root = tk.Tk()
+    try:
+        from tkinterdnd2 import TkinterDnD
+
+        root = TkinterDnD.Tk()
+    except Exception:
+        root = tk.Tk()
     root.withdraw()
     app = App(root, pluginset)
     if initial_file:
@@ -4370,13 +4634,5 @@ def launch(pluginset: PluginSet, open_plugin: str | None = None, initial_file: s
                 app._open_web(plugin)
             else:
                 app._open_plugin_session(plugin)
-    if pluginset.settings.get("splash", True):
-        try:
-            from .splash import SplashScreen
-
-            SplashScreen(root, on_done=lambda: (root.deiconify(), root.focus_force()))
-        except Exception:
-            root.deiconify()
-    else:
-        root.deiconify()
+    root.deiconify()
     root.mainloop()

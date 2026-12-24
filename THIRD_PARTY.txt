@@ -8,6 +8,7 @@ NumPy (BSD-3-Clause)
 pyzbar (MIT) + zbar (LGPL-2.1)
 qrcode (BSD-3-Clause)
 zxing-cpp (Apache-2.0)
+tkinterdnd2 (MIT) / tkdnd
 
-本程序只做调度，外部工具（exiftool/steghide/zsteg/7z 等）不随包分发，
-需要用户自行安装或放入 tools/ 目录，并遵守各自许可证。
+本程序只做调度；随包工具和通过界面导入的第三方程序保留各自许可证，
+使用或再分发前需遵守对应项目的许可条款。

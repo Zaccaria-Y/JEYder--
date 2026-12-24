@@ -24,7 +24,6 @@ DEFAULT_SETTINGS = {
     "max_output_bytes": 8388608,
     "timeout": 0,
     "max_parallel": 4,
-    "splash": True,
     "extra_paths": [],
     "ask_inputs": True,
 }

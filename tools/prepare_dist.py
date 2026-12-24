@@ -117,7 +117,6 @@ def main() -> int:
     settings["output_dir"] = "output"
     settings["output_mode"] = "input"
     settings["extra_paths"] = []
-    settings["splash"] = True
     (target / "plugins.json").write_text(
         json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

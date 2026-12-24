@@ -2,7 +2,7 @@
 
 Ylenia CTF ToolsBox 是面向 CTF 竞赛、安全分析与电子数据取证场景的 Windows 桌面工具箱。程序采用插件配置驱动架构，将内置分析功能、外部命令行工具和网页工具集中在统一界面中，支持多标签、文件拖拽、结果预览和报告导出。
 
-当前版本：**v0.2.2**
+当前版本：**v0.3.0**
 
 - 仓库：<https://github.com/Zaccaria-Y/JEYder-->
 - 发布页：<https://github.com/Zaccaria-Y/JEYder--/releases>
@@ -10,13 +10,14 @@ Ylenia CTF ToolsBox 是面向 CTF 竞赛、安全分析与电子数据取证场�
 ## 功能概览
 
 - 图片与隐写：PNG/JPEG 结构分析、位平面、LSB 提取、二维码、EXIF、图片格式转换
-- 文件分析：文件类型识别、字符串提取、熵分析、字节预览、文件头处理
-- 压缩包：ZIP 结构检查、7-Zip 列表与解压、bkcrack 已知明文攻击
+- LSB 结果识别：提取到图片载荷时自动预览，支持位序与更多通道组合
+- 文件分析：文件类型识别、字符串提取、熵分析、字节预览、数据库与 Office 文档提取
+- 压缩包：ZIP 结构检查、伪加密修复、7-Zip 列表与解压、bkcrack 已知明文攻击
 - 图像修复：PNG CRC 修复、JPEG 高度检测与修复
 - 取证工具：Volatility 3、qemu-img、binwalk、FFmpeg/FFprobe、pdftotext
-- 安全工具：John the Ripper、hashcat、OpenSSL、GPG
+- 安全工具：John the Ripper、hashcat、OpenSSL、GPG；SNOW 空白字符隐写
 - 外部工具：通过 provider 统一管理路径，支持批量配置与导入
-- 工作流：多标签、并发执行、取消任务、结果预览、报告导出、配置导入导出
+- 工作流：多标签、标签拖动排序、并发执行、取消任务、结果预览、日志导出、配置导入导出
 
 ## 下载与运行
 
@@ -25,7 +26,7 @@ Ylenia CTF ToolsBox 是面向 CTF 竞赛、安全分析与电子数据取证场�
 > 运行发布版请从 Releases 下载压缩包。源码目录中的启动脚本用于开发环境，需要 Python，不属于发布包内容。
 
 ~~~text
-YleniaCTFBox-0.2.2-win64.zip
+YleniaCTFBox-0.3.0-win64.zip
 ~~~
 
 解压后运行：
@@ -42,21 +43,22 @@ YleniaCTFBox.exe
 
 ## 当前工具配置
 
-当前发布配置共 144 个插件：
+当前发布配置共 150 个插件：
 
 | 类型 | 数量 |
 |---|---:|
-| 内置工具 | 65 |
+| 内置工具 | 67 |
 | 网页工具 | 15 |
-| 随包外部工具 | 37 |
-| 可直接使用 | 117 |
+| 随包外部工具 | 41 |
+| 可直接使用 | 123 |
 | 可导入外部工具 | 27 |
 
 随包工具包括：
 
 - 7-Zip、UPX、bkcrack、binwalk、Volatility 3、qemu-img、SQLite 3
 - FFmpeg、FFprobe、ExifTool、GNU strings/readelf/objdump、pdftotext
-- TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、DecryptTools、BlueTeamTools、RX-SSTV
+- TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、DecryptTools、BlueTeamTools、RX-SSTV、ZipCenOp
+- SNOW 空白字符隐写
 - John the Ripper、zip2john、hashcat、OpenSSL、GPG、file、unzip、xxd
 - Java Runtime 21
 
@@ -67,16 +69,16 @@ YleniaCTFBox.exe
 ### 图形界面
 
 1. 选择文件，或将文件拖入窗口。
-2. 在左侧选择工具。单击选中，双击或按 Enter 打开工具面板。
+2. 在左侧选择工具。工具列表包含说明；单击选中，双击或按 Enter 打开工具面板。
 3. 在面板中确认参数并执行。
-4. 在右侧查看输出、图片预览或生成结果。
+4. 在右侧查看输出日志、图片预览或生成结果；预览区与日志区可拖动调整。
 
 界面主要操作：
 
 - 快速查找：Ctrl+K
 - 选择文件：Ctrl+O
 - 执行当前面板：Ctrl+Enter
-- 导出当前输出：Ctrl+S
+- 导出当前日志：Ctrl+S
 - 关闭当前面板：Ctrl+W
 - 环境自检：帮助菜单
 - 检查更新：帮助菜单
@@ -143,7 +145,7 @@ python -m ctfbox --open in_imgconvert
 ## 从源码构建
 
 ~~~powershell
-python -m pip install pyinstaller pillow numpy
+python -m pip install pyinstaller pillow numpy tkinterdnd2
 powershell -ExecutionPolicy Bypass -File build_portable.ps1
 ~~~
 

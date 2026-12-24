@@ -869,7 +869,7 @@ def op_png_check(ctx: BuiltinContext) -> str:
     return "\n".join(lines)
 
 
-def _lsb_from_array(arr, plane: int, channels: str, max_bytes: int) -> bytes:
+def _lsb_from_array(arr, plane: int, channels: str, max_bytes: int, bitorder: str = "msb") -> bytes:
     import numpy as np
 
     index = {"R": 0, "G": 1, "B": 2, "A": 3}
@@ -879,10 +879,13 @@ def _lsb_from_array(arr, plane: int, channels: str, max_bytes: int) -> bytes:
     flat = arr[:, :, picked].reshape(-1, len(picked))
     take = min(len(flat), max_bytes * 8)
     bits = ((flat[:take] >> plane) & 1).astype("uint8").reshape(-1)[: max_bytes * 8]
-    return np.packbits(bits).tobytes()
+    out = np.packbits(bits).tobytes()
+    if bitorder == "lsb":
+        out = bytes(int(f"{byte:08b}"[::-1], 2) for byte in out)
+    return out
 
 
-def _lsb_pure(path: str, plane: int, channels: str, max_bytes: int) -> bytes:
+def _lsb_pure(path: str, plane: int, channels: str, max_bytes: int, bitorder: str = "msb") -> bytes:
     from PIL import Image
 
     img = Image.open(path).convert("RGBA")
@@ -925,32 +928,51 @@ def op_png_lsb(ctx: BuiltinContext) -> str:
 
     max_bytes = max(64, ctx.pi("max_bytes", 4096))
     mode = str(ctx.p("mode", "auto")).lower()
+    bitorder = str(ctx.p("bitorder", "msb")).lower()
+    if bitorder not in ("msb", "lsb"):
+        bitorder = "msb"
     try:
         import numpy as np
 
         arr = np.asarray(img, dtype="uint8")
-        extract = lambda plane, channels: _lsb_from_array(arr, plane, channels, max_bytes)
+        extract_raw = lambda plane, channels, order, limit: _lsb_from_array(arr, plane, channels, limit, order)
     except ImportError:
         np = None
-        extract = lambda plane, channels: _lsb_pure(ctx.path, plane, channels, max_bytes)
+        extract_raw = lambda plane, channels, order, limit: _lsb_pure(ctx.path, plane, channels, limit, order)
 
+    image_exts = {"png", "jpg", "gif", "bmp", "webp", "tif", "tiff"}
     lines = [f"[PNG LSB 提取] {ctx.path}", f"图片尺寸: {img.width} x {img.height}，最多提取 {max_bytes} 字节"]
     stem = Path(ctx.path).stem
 
+    def extract_payload(plane: int, channels: str, order: str) -> bytes:
+        payload = extract_raw(plane, channels, order, max_bytes)
+        kind, ext, _ = detect_type(payload)
+        if ext in image_exts and len(payload) >= max_bytes:
+            picked = sum(1 for c in channels if c in "RGBA")
+            capacity = max(max_bytes, img.width * img.height * max(1, picked) // 8)
+            capacity = min(capacity, 8 * 1024 * 1024)
+            payload = extract_raw(plane, channels, order, capacity)
+        return payload
+
     def save(payload: bytes, tag: str) -> str:
-        out = Path(ctx.outdir) / f"lsb_{stem}_{tag}.bin"
+        kind, ext, _ = detect_type(payload)
+        suffix = ext if ext in image_exts else "bin"
+        out = Path(ctx.outdir) / f"lsb_{stem}_{tag}.{suffix}"
         out.write_bytes(payload)
         return str(out)
 
     if mode != "auto":
         plane = max(0, min(7, ctx.pi("plane", 0)))
         channels = str(ctx.p("channel", "RGB")).upper()
-        payload = extract(plane, channels)
+        payload = extract_payload(plane, channels, bitorder)
+        kind, ext, _ = detect_type(payload)
+        is_image = ext in image_exts
         ratio, text = _lsb_report(payload)
-        path = save(payload, f"p{plane}_{channels}")
+        path = save(payload, f"p{plane}_{channels}_{bitorder}")
         lines += [
-            f"参数: plane={plane}（0=最低位）, channels={channels}",
+            f"参数: plane={plane}（0=最低位）, channels={channels}, bitorder={bitorder}",
             f"可打印比例: {ratio:.1%}",
+            f"提取类型: {kind or '未知 / 二进制数据'}" + ("（图片已保存，可直接预览）" if is_image else ""),
             f"预览: {text}",
             f"完整数据已保存: {path}",
         ]
@@ -958,43 +980,50 @@ def op_png_lsb(ctx: BuiltinContext) -> str:
             lines.append("（未安装 numpy，使用纯 Python 提取，速度较慢）")
         return "\n".join(lines)
 
-    channels_list = ["RGB", "R", "G", "B", "A"]
+    channels_list = ["RGB", "R", "G", "B", "A", "BGR"]
     candidates = []
     for plane in range(8):
         for channels in channels_list:
-            payload = extract(plane, channels)
-            score = _text_score(payload)
-            ratio, text = _lsb_report(payload)
-            if FLAG_RE.search(payload):
-                score += 2.0
-            candidates.append((score, plane, channels, payload, ratio, text))
+            for order in ("msb", "lsb"):
+                payload = extract_payload(plane, channels, order)
+                kind, ext, _ = detect_type(payload)
+                is_image = ext in image_exts
+                score = _text_score(payload)
+                ratio, text = _lsb_report(payload)
+                if is_image:
+                    score += 5.0
+                if FLAG_RE.search(payload):
+                    score += 2.0
+                candidates.append((score, plane, channels, order, payload, ratio, text, is_image, kind))
     candidates.sort(key=lambda item: item[0], reverse=True)
 
     shown = 0
     lines.append("")
-    lines.append("自动扫描 bit plane 0-7 × 通道组合，按可读性排序:")
-    for score, plane, channels, payload, ratio, text in candidates:
-        if shown >= 8:
+    lines.append("自动扫描 bit plane 0-7 × 通道组合 × 位序（msb/lsb），按可读性和图片签名排序:")
+    for score, plane, channels, order, payload, ratio, text, is_image, kind in candidates:
+        if shown >= 12:
             break
-        if ratio < 0.80 and not FLAG_RE.search(payload):
+        if not is_image and ratio < 0.80 and not FLAG_RE.search(payload):
             continue
         shown += 1
+        label = f"图片={kind}" if is_image else f"可打印 {ratio:5.1%}"
         lines.append(
-            f"  plane={plane} channel={channels:<3} 可打印 {ratio:5.1%} 预览: {text[:120]}"
+            f"  plane={plane} channel={channels:<3} bitorder={order:<3} {label:<16} 预览: {text[:100]}"
         )
     if not shown:
-        lines.append("  没有发现明显的可读文本。可尝试手动指定 plane / channel，或换用 zsteg。")
+        lines.append("  没有发现明显的可读文本。可尝试手动指定 plane / channel / bitorder，或换用 zsteg。")
 
     best = candidates[0]
-    if best[0] > 0.9 or FLAG_RE.search(best[3]):
-        path = save(best[3], f"best_p{best[1]}_{best[2]}")
+    if best[0] > 0.9 or FLAG_RE.search(best[4]) or best[7]:
+        path = save(best[4], f"best_p{best[1]}_{best[2]}_{best[3]}")
         lines.append("")
-        lines.append(f"最佳候选已保存: {path}")
-        hits = flag_hits(best[3])
+        lines.append(
+            ("最佳候选（图片）已保存: " if best[7] else "最佳候选已保存: ") + path
+        )
+        hits = flag_hits(best[4])
         if hits:
             lines.append("命中: " + " | ".join(hits))
     return "\n".join(lines)
-
 
 # --------------------------------------------------------------------------- #
 # ZIP 结构 / 伪加密
@@ -1583,6 +1612,119 @@ def _text_warn(text: str) -> str:
     if good / len(sample) < 0.75:
         return "\n提示: 输入看起来不像文本，结果可能没有意义。"
     return ""
+
+
+def op_sqlite_browse(ctx: BuiltinContext) -> str:
+    import sqlite3
+
+    try:
+        path = Path(ctx.path).resolve()
+        connection = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+    except Exception as exc:
+        return f"SQLite 打开失败: {exc}"
+    try:
+        cur = connection.cursor()
+        tables = [
+            row[0]
+            for row in cur.execute(
+                "SELECT name FROM sqlite_master WHERE type IN ('table','view') ORDER BY name"
+            )
+        ]
+        lines = [f"[SQLite] {ctx.path}", f"表/视图数量: {len(tables)}", "", "表: " + (", ".join(tables) if tables else "(无)")]
+        selected = str(ctx.p("table", "")).strip()
+        if selected:
+            if selected not in tables:
+                return "\n".join(lines + ["", f"找不到表: {selected}"])
+            targets = [selected]
+        else:
+            targets = tables
+        limit = max(1, min(ctx.pi("limit", 20), 200))
+        for name in targets:
+            quote = '"' + name.replace('"', '""') + '"'
+            columns = [row[1] for row in cur.execute(f"PRAGMA table_info({quote})")]
+            count = cur.execute(f"SELECT COUNT(*) FROM {quote}").fetchone()[0]
+            lines.extend(["", f"== {name} ==", f"列: {', '.join(columns)}", f"行数: {count}"])
+            rows = cur.execute(f"SELECT * FROM {quote} LIMIT ?", (limit,)).fetchall()
+            for row in rows:
+                values = []
+                for value in row:
+                    if isinstance(value, bytes):
+                        values.append(f"<BLOB {len(value)}B {value[:32].hex()}{'...' if len(value) > 32 else ''}>")
+                    elif value is None:
+                        values.append("NULL")
+                    else:
+                        values.append(str(value).replace("\n", "\\n")[:300])
+                lines.append("  " + " | ".join(values))
+            if count > limit:
+                lines.append(f"  ... 仅显示前 {limit} 行")
+        return "\n".join(lines)
+    finally:
+        connection.close()
+
+
+def op_office_dump(ctx: BuiltinContext) -> str:
+    import html
+    import zipfile
+
+    try:
+        archive = zipfile.ZipFile(ctx.path)
+    except Exception as exc:
+        return f"不是可读取的 Office/ODF 文档: {exc}"
+    try:
+        names = archive.namelist()
+        kind = "Office 文档"
+        if "word/document.xml" in names:
+            kind = "DOCX 文档"
+        elif "xl/workbook.xml" in names:
+            kind = "XLSX 表格"
+        elif "ppt/presentation.xml" in names:
+            kind = "PPTX 演示文稿"
+        lines = [f"[{kind}] {ctx.path}", "", f"条目数量: {len(names)}"]
+        for name in names[:80]:
+            lines.append(f"  {name}")
+        if len(names) > 80:
+            lines.append(f"  ... 其余 {len(names) - 80} 个条目")
+        targets = [
+            name
+            for name in names
+            if name in ("word/document.xml", "xl/sharedStrings.xml")
+            or (name.startswith("xl/worksheets/") and name.endswith(".xml"))
+            or (name.startswith("ppt/slides/slide") and name.endswith(".xml"))
+        ]
+        for name in targets:
+            try:
+                content = archive.read(name).decode("utf-8", "replace")
+            except Exception:
+                continue
+            text = re.sub(r"<[^>]+>", " ", content)
+            text = html.unescape(text)
+            text = re.sub(r"\s+", " ", text).strip()
+            if text:
+                lines.extend(["", f"== {name} ==", text[:4000]])
+                if len(text) > 4000:
+                    lines.append(f"... 文本过长，仅显示前 4000 字符")
+        extract = str(ctx.p("extract", "0")).lower() not in ("0", "false", "no", "")
+        if extract:
+            target_dir = Path(ctx.outdir) / f"{Path(ctx.path).stem}_media"
+            target_dir.mkdir(parents=True, exist_ok=True)
+            saved = []
+            for name in names:
+                if "/media/" not in name:
+                    continue
+                try:
+                    data = archive.read(name)
+                except Exception:
+                    continue
+                output = target_dir / Path(name).name
+                output.write_bytes(data)
+                saved.append(str(output))
+            lines.extend(["", "已提取媒体:" if saved else "未发现媒体文件"])
+            lines.extend("  " + item for item in saved[:80])
+            if len(saved) > 80:
+                lines.append(f"  ... 其余 {len(saved) - 80} 个文件")
+        return "\n".join(lines)
+    finally:
+        archive.close()
 
 
 def op_text_transform(ctx: BuiltinContext) -> str:
@@ -4500,11 +4642,13 @@ OPS: dict[str, OpSpec] = {
     "entropy": OpSpec("熵值分布", op_entropy, {"block": 4096}, "定位压缩/加密/附加数据区间", True),
     "hexdump": OpSpec("十六进制预览", op_hexdump, {"offset": 0, "length": 256}, "查看文件头/尾字节", True),
     "hash": OpSpec("哈希摘要", op_hash, {}, "MD5 / SHA1 / SHA256 / SHA512 / CRC32", True),
+    "sqlite_browse": OpSpec("SQLite 数据库浏览", op_sqlite_browse, {"table": "", "limit": 20}, "查看表、列、行数与数据预览"),
+    "office_dump": OpSpec("Office 文档提取", op_office_dump, {"extract": 0}, "DOCX/XLSX/PPTX 条目、正文与媒体"),
     "png_check": OpSpec("PNG 结构审计", op_png_check, {}, "数据块、CRC、文本块、尾部附加数据"),
     "image_convert": OpSpec("图片格式转换", op_image_convert, {"format": "png", "quality": 95, "frame": 0}, "PNG/JPEG/BMP/GIF/TIFF/WebP/ICO"),
     "image_bitplanes": OpSpec("位平面（全部 8 层）", op_image_bitplanes, {}, "一次生成 bit0-bit7"),
     "bitstream_search": OpSpec("位流搜索", op_bitstream_search, {"channels": "all", "planes": "01234567", "order": "both", "bitorder": "both", "max_hits": 20, "save": 1}, "通道/位平面/顺序/位序枚举，搜 flag/PNG/ZIP"),
-    "png_lsb": OpSpec("PNG LSB 提取", op_png_lsb, {"mode": "auto", "plane": 0, "channel": "RGB", "max_bytes": 4096}, "位平面/通道扫描"),
+    "png_lsb": OpSpec("PNG LSB 提取", op_png_lsb, {"mode": "auto", "plane": 0, "channel": "RGB", "max_bytes": 4096, "bitorder": "msb"}, "位平面/通道/位序扫描，图片结果直接预览"),
     "zip_check": OpSpec("ZIP 结构与伪加密检测", op_zip_check, {}, "定位伪加密 / 真加密条目"),
     "zip_fix": OpSpec("ZIP 伪加密修复", op_zip_fix, {}, "输出可直接解压的副本"),
     "xor_single": OpSpec("单字节 XOR 爆破", op_xor_single, {}, "Top 8 候选密钥", True),

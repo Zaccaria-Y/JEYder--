@@ -5,7 +5,8 @@ Ylenia CTF ToolsBox · 工具目录
 - 7-Zip、UPX、bkcrack、binwalk、Volatility 3、qemu-img、sqlite3
 - FFmpeg / FFprobe、ExifTool、GNU strings / readelf / objdump、pdftotext
 - Git 的 OpenSSL / GPG / file / unzip / xxd、John / zip2john、hashcat
-- TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、RX-SSTV
+- TweakPNG、QR Research、StegSolve、BerylEnigma、JD-GUI、RX-SSTV、ZipCenOp
+- SNOW 空白字符隐写
 - JRE 21（供 jar 类工具使用）
 
 没有随包的工具（Wireshark、IDA、Ghidra、x64dbg、

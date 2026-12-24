@@ -11,7 +11,7 @@ if (Test-Path $zip) {
 }
 Remove-Item -Recurse -Force $app, $work -ErrorAction SilentlyContinue
 
-python -m PyInstaller --noconfirm --clean --windowed --onedir --name YleniaCTFBox --distpath $dist --workpath $work --specpath $work --add-data "$root\vendor;vendor" --add-data "$root\assets;assets" --icon "$root\assets\ylenia.ico" --version-file "$root\assets\version_info.txt" --hidden-import PIL._tkinter_finder --hidden-import ctypes.util --hidden-import ctypes.wintypes "$root\run_ctfbox.py"
+python -m PyInstaller --noconfirm --clean --windowed --onedir --name YleniaCTFBox --distpath $dist --workpath $work --specpath $work --add-data "$root\vendor;vendor" --add-data "$root\assets;assets" --icon "$root\assets\ylenia.ico" --version-file "$root\assets\version_info.txt" --hidden-import tkinterdnd2 --collect-data tkinterdnd2 --hidden-import PIL._tkinter_finder --hidden-import ctypes.util --hidden-import ctypes.wintypes "$root\run_ctfbox.py"
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller 失败" }
 
 python tools\prepare_dist.py $app
@@ -20,6 +20,7 @@ Copy-Item -Recurse -Force docs (Join-Path $app 'docs')
 New-Item -ItemType Directory -Force -Path (Join-Path $app 'tools') | Out-Null
 Copy-Item -Path (Join-Path $root 'tools\*') -Destination (Join-Path $app 'tools') -Recurse -Force
 Remove-Item -Recurse -Force (Join-Path $app 'tools\lovely') -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force (Join-Path $app 'tools\lovelyspark') -ErrorAction SilentlyContinue
 Remove-Item -Force (Join-Path $app 'tools\sync_lovely_launcher.py') -ErrorAction SilentlyContinue
 Copy-Item tools\DIST_README.txt (Join-Path $app 'tools\README.txt') -Force
 Copy-Item -Recurse -Force samples (Join-Path $app 'samples')
