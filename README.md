@@ -4,8 +4,8 @@ Ylenia CTF ToolsBox 是面向 CTF 竞赛、安全分析与电子数据取证场�
 
 当前版本：**v0.3.0**
 
-- 仓库：<https://github.com/Zaccaria-Y/JEYder-->
-- 发布页：<https://github.com/Zaccaria-Y/JEYder--/releases>
+- 仓库：<https://github.com/Zaccaria-Y/Ylenia-CTF-ToolsBox>
+- 发布页：<https://github.com/Zaccaria-Y/Ylenia-CTF-ToolsBox/releases>
 
 ## 功能概览
 
@@ -21,7 +21,7 @@ Ylenia CTF ToolsBox 是面向 CTF 竞赛、安全分析与电子数据取证场�
 
 ## 下载与运行
 
-从 [Releases](https://github.com/Zaccaria-Y/JEYder--/releases/latest) 下载：
+从 [Releases](https://github.com/Zaccaria-Y/Ylenia-CTF-ToolsBox/releases/latest) 下载：
 
 > 运行发布版请从 Releases 下载压缩包。源码目录中的启动脚本用于开发环境，需要 Python，不属于发布包内容。
 

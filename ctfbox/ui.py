@@ -4391,11 +4391,11 @@ class App:
 
         def worker():
             tag = ""
-            url = "https://github.com/Zaccaria-Y/JEYder--/releases/latest"
+            url = "https://github.com/Zaccaria-Y/Ylenia-CTF-ToolsBox/releases/latest"
             notice = ""
             try:
                 request = urllib.request.Request(
-                    "https://api.github.com/repos/Zaccaria-Y/JEYder--/releases/latest",
+                    "https://api.github.com/repos/Zaccaria-Y/Ylenia-CTF-ToolsBox/releases/latest",
                     headers={"User-Agent": "Ylenia-CTF-ToolsBox"},
                 )
                 with urllib.request.urlopen(request, timeout=10) as response:
